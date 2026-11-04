@@ -269,7 +269,7 @@ Qed.
       destruct x,y; reflexivity.
     Qed.
 
-    Lemma uint_compare_sym : forall x y, y ?= x = CompOpp (x?= y).
+    Lemma uint_compare_sym : forall x y, (y ?= x) = CompOpp (x?= y).
     Proof.
       intros.
       destruct (x?= y) eqn:CMP; simpl;

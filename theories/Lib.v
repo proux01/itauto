@@ -46,7 +46,7 @@ Proof.
   reflexivity.
 Qed.
 
-Lemma compare_Eq : forall x y, (x ?= y)%uint63 = Eq <-> (x =? y = true)%uint63.
+Lemma compare_Eq : forall x y, (x ?= y)%uint63 = Eq <-> (x =? y)%uint63 = true.
 Proof.
   intros.
   rewrite compare_def_spec.
@@ -56,7 +56,7 @@ Proof.
   destruct (x =?y)%uint63 ;   intuition (congruence || lia).
 Qed.
 
-Lemma compare_Lt : forall x y, (x ?= y)%uint63 = Lt <-> (x <? y = true)%uint63.
+Lemma compare_Lt : forall x y, (x ?= y)%uint63 = Lt <-> (x <? y)%uint63 = true.
 Proof.
   intros.
   rewrite compare_def_spec.
@@ -66,7 +66,7 @@ Proof.
   destruct (x =?y)%uint63 ;   intuition (congruence || lia).
 Qed.
 
-Lemma compare_Gt : forall x y, (x ?= y)%uint63 = Gt <-> (y <? x = true)%uint63.
+Lemma compare_Gt : forall x y, (x ?= y)%uint63 = Gt <-> (y <? x)%uint63 = true.
 Proof.
   intros.
   rewrite compare_def_spec.
