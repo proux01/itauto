@@ -1,7 +1,9 @@
+
 \documentclass[utf8,a4paper,UKenglish,cleveref, autoref, thm-restate]{lipics-v2021}
 \usepackage[]{minted}
 \usepackage{stmaryrd}
 \usepackage{newunicodechar}
+\pdfmapfile{+fontawesome5.map}
 % \usepackage{mathspec} %\usepackage{unicode-math}
 
 \bibliographystyle{plainurl}% the mandatory bibstyle
@@ -61,7 +63,7 @@ tactic; his feedbacks have been very valuable.}
 \maketitle
 
 \begin{abstract}
-  We present the design and implementation of \icoq{itauto}, a Coq
+  We present the design and implementation of \mcoq{itauto}, a Coq
   reflexive tactic for intuitionistic propositional logic. The
   tactic inherits features found in modern SAT solvers: definitional
   conjunctive normal form; lazy unit propagation and conflict driven
@@ -107,26 +109,26 @@ novel (extensible) solver for intuitionistic propositional logic
 related approaches rooted in a classical setting and interfacing with
 external provers.
 
-\icoq{tauto}~\footnote{\url{https://coq.inria.fr/refman/proof-engine/tactics.html\#coq:tacn.tauto}}
+\mcoq{tauto}~\footnote{\url{https://coq.inria.fr/refman/proof-engine/tactics.html\#coq:tacn.tauto}}
 is a complete decision procedure for IPL based on the LJT*
 calculus~\cite{Dyckhoff92}.
-\icoq{rtauto}~\footnote{\url{https://coq.inria.fr/refman/proof-engine/tactics.html\#coq:tacn.rtauto}}
+\mcoq{rtauto}~\footnote{\url{https://coq.inria.fr/refman/proof-engine/tactics.html\#coq:tacn.rtauto}}
 is another decision procedure for IPL verifying proof certificates
 using proof by reflection. %(The manual warns that proof-checking may
-%be slower than \icoq{tauto}.)
+%be slower than \mcoq{tauto}.)
 These decision procedures are usually efficient enough for interactive
 use but do not perform theory
-reasoning. \icoq{lia}\footnote{\url{https://coq.inria.fr/refman/addendum/micromega.html\#coq:tacn.lia}}
+reasoning. \mcoq{lia}\footnote{\url{https://coq.inria.fr/refman/addendum/micromega.html\#coq:tacn.lia}}
 is a decision procedure for linear arithmetic. It has a classical
 understanding of propositional connectives but abstracts away
 non-arithmetic
-propositions. \icoq{congruence}\footnote{\url{https://coq.inria.fr/refman/proof-engine/tactics.html\#coq:tacn.congruence}}~\cite{Corbineau06}
+propositions. \mcoq{congruence}\footnote{\url{https://coq.inria.fr/refman/proof-engine/tactics.html\#coq:tacn.congruence}}~\cite{Corbineau06}
 does not perform propositional reasoning but decides the theory of
 equality with constructors. % that is useful to reason about inductive types.
-Another tactic that is worth mentioning is \icoq{intuition tac}\footnote{\url{https://coq.inria.fr/refman/proof-engine/tactics.html\#coq:tacn.intuition}};
+Another tactic that is worth mentioning is \mcoq{intuition tac}\footnote{\url{https://coq.inria.fr/refman/proof-engine/tactics.html\#coq:tacn.intuition}};
 it first performs propositional reasoning and calls the leaf tactic
-\icoq{tac} when it gets stuck. (\icoq{tauto} is actually
-\icoq{intuition fail}.)
+\mcoq{tac} when it gets stuck. (\mcoq{tauto} is actually
+\mcoq{intuition fail}.)
 
 In a classical setting, calling a theory solver on the leaves of a
 propositional proof search is the basis of the $\mathit{DPLL(T)}$
@@ -140,25 +142,25 @@ illustrates the issue.
 Lemma Ex1:#$\forall$#(p:Prop)(x:Z), x=0 #$\to$# (x>=0 #$\to$# p) #$\to$# p.
 Lemma Ex2:#$\forall$#(A:Type)(p:Prop)(a b c:A),a=b #$\to$# b=c #$\to$# (a=c #$\to$# p) #$\to$# p.
 \end{minted}
-  For \icoq{Ex1} and \icoq{Ex2}, \icoq{intuition lia} (resp. \icoq{intuition congruence}) fail whereas
+  For \mcoq{Ex1} and \mcoq{Ex2}, \mcoq{intuition lia} (resp. \mcoq{intuition congruence}) fail whereas
   the goal can be decided using a combination of
   propositional logic with the theory of linear arithmetic and
   the theory of equality, respectively.
   %
-  The reason is that the \icoq{intuition} part does nothing and
+  The reason is that the \mcoq{intuition} part does nothing and
   therefore calls the leaf tactic on the unmodified goal.  For
-  \icoq{Ex1}, \icoq{lia} abstracts away non-arithmetic
-  propositions\footnote{The propositional variable \icoq{p} is replaced by
-    \icoq{True} or \icoq{False} depending on its polarity.} and is
+  \mcoq{Ex1}, \mcoq{lia} abstracts away non-arithmetic
+  propositions\footnote{The propositional variable \mcoq{p} is replaced by
+    \mcoq{True} or \mcoq{False} depending on its polarity.} and is
   left with the non-theorem
-  \icoq{x=0#$\to$#(x>=0#$\to$#True)#$\to$#False}.
-  For \icoq{Ex2}, \icoq{congruence} abstracts away
+  \mcoq{x=0#$\to$#(x>=0#$\to$#True)#$\to$#False}.
+  For \mcoq{Ex2}, \mcoq{congruence} abstracts away
   propositions and is also left with a non-theorem:
-  \icoq{a=b#$\to$#b=c#$\to$#False}.
+  \mcoq{a=b#$\to$#b=c#$\to$#False}.
 \end{example}
-Besides completeness, \icoq{intuition tac} may also call the leaf tactic \icoq{tac}
-%In term of efficiency, \icoq{intuition tac} does not \emph{learn}
-%conflict clauses and therefore may call the leaf tactic \icoq{tac}
+Besides completeness, \mcoq{intuition tac} may also call the leaf tactic \mcoq{tac}
+%In term of efficiency, \mcoq{intuition tac} does not \emph{learn}
+%conflict clauses and therefore may call the leaf tactic \mcoq{tac}
 more often than necessary. %If the leaf tactic is costly, this has a negative effect on efficiency.
 This is illustrated by Example~\ref{ex:too-many-calls}.
 \begin{example}[Spurious Leaf Tactic Call]
@@ -167,12 +169,12 @@ This is illustrated by Example~\ref{ex:too-many-calls}.
   \begin{minted}{coq}
 Lemma Ex3:#$\forall$#(A:Type)(x y t:A)(p q:Prop),x=y#$\to$#p#$\lor$#q#$\to$#(p#$\to$#y=t)#$\to$#(q#$\to$#y=t)#$\to$#x=t.
   \end{minted}
-  In this case, \icoq{intuition congruence} performs a case-split
-  over \icoq{p\/q}, and derives \icoq{y=t} by
+  In this case, \mcoq{intuition congruence} performs a case-split
+  over \mcoq{p\/q}, and derives \mcoq{y=t} by
   \emph{modus-ponens}. Eventually, it calls the leaf tactic
-  \icoq{congruence} twice.  However, in both branches,
-  \icoq{congruence} solves the same theory problem \emph{i.e.},
-  \icoq{x=y #$\to$# y=t #$\to$# x=t}.
+  \mcoq{congruence} twice.  However, in both branches,
+  \mcoq{congruence} solves the same theory problem \emph{i.e.},
+  \mcoq{x=y #$\to$# y=t #$\to$# x=t}.
 \end{example}
 
 \subsection{Contribution}
@@ -235,7 +237,7 @@ intuitionistic setting.
 
 \subsection{Syntax and Semantics of Formulae}
 \label{sec:syntax}
-Our SAT solver takes as input hash-consed~\cite{Allen-hcons} formulae defined by the inductive type \icoq{LForm}.
+Our SAT solver takes as input hash-consed~\cite{Allen-hcons} formulae defined by the inductive type \mcoq{LForm}.
 \begin{minted}{coq}
 Inductive LForm : Type :=
 | LFF | LAT : int #$\to$# LForm | LOP : lop #$\to$# list (HCons.t LForm) #$\to$# LForm
@@ -243,26 +245,26 @@ Inductive LForm : Type :=
 \end{minted}
 The syntax is mostly standard and models n-ary propositional operators.
 %
-\icoq{LFF} represents the proposition \icoq{False}. 
-\icoq{LAT} $i$ represents the propositional variable \icoq{p}$_i$.
+\mcoq{LFF} represents the proposition \mcoq{False}. 
+\mcoq{LAT} $i$ represents the propositional variable \mcoq{p}$_i$.
 %
-\icoq{LOP o} $[f_1; \dots; f_n]$ where \icoq{o} $\in$\{\icoq{AND},
-\icoq{OR}\} represents a n-ary conjunction or disjunction.
+\mcoq{LOP o} $[f_1; \dots; f_n]$ where \mcoq{o} $\in$\{\mcoq{AND},
+\mcoq{OR}\} represents a n-ary conjunction or disjunction.
 %
-\icoq{LIMPL} $[f_1; \dots; f_n]$ $f$ represents a n-ary implication
+\mcoq{LIMPL} $[f_1; \dots; f_n]$ $f$ represents a n-ary implication
 with $f_1$, \dots, $f_n$ being the premisses and $f$ the conclusion.
 %
-The negation of a formula $f$ is encoded by \icoq{LIMPL} $[f]$ \icoq{LFF}.
+The negation of a formula $f$ is encoded by \mcoq{LIMPL} $[f]$ \mcoq{LFF}.
 %
-All sub-formulae are hash-consed \emph{i.e.} \icoq{f:HCons.t LForm}
+All sub-formulae are hash-consed \emph{i.e.} \mcoq{f:HCons.t LForm}
 is a pair made of a formula and a unique index.
 %
 Because it enables a fast equality test of formulae in $O(1)$, hash-consing is essential for efficiency.
 %
 N-ary operators allow for a sparser conjunctive normal form (see \emph{e.g.}~\cite{LescuyerC09}).
 
-The interpretation of a formula \icoq{f:LFORM} is given by structural recursion with respect
-to an environment \icoq{e:int #$\to$# Prop} mapping indexes \emph{i.e.}, propositional variables, to
+The interpretation of a formula \mcoq{f:LFORM} is given by structural recursion with respect
+to an environment \mcoq{e:int #$\to$# Prop} mapping indexes \emph{i.e.}, propositional variables, to
 propositions.
 \[
   \begin{array}{lcl}
@@ -349,7 +351,7 @@ propositional variables.  In a proof-assistant, modelling freshness
 may incur some proof overhead. Fortunately, in our case, the new
 propositional variables are not arbitrary but correspond to
 sub-formulae. As a result, we represent a propositional variable by a
-hash-consed formula (\icoq{HFormula} = \icoq{HCons.t LForm}) and a
+hash-consed formula (\mcoq{HFormula} = \mcoq{HCons.t LForm}) and a
 literal is a positive or negative hash-consed formula.
 \begin{minted}{coq}
 Inductive literal : Type := | POS (f: HFormula) | NEG (f: HFormula)
@@ -358,18 +360,18 @@ Inductive literal : Type := | POS (f: HFormula) | NEG (f: HFormula)
 As usual, a clause is a list of positive and negative literals but with the following interpretation.
 \[
   \begin{array}{lcl}
-    \llbracket \icoq{NEG} f :: l \rrbracket_e =  \llbracket f \rrbracket_e \rightarrow \llbracket l \rrbracket_e \quad\quad
-    \llbracket \icoq{POS} f :: l \rrbracket_e  =  \llbracket f \rrbracket_e \lor \llbracket l \rrbracket_e \qquad
-    \llbracket [] \rrbracket_e =  \icoq{False} 
+    \llbracket \mcoq{NEG} f :: l \rrbracket_e =  \llbracket f \rrbracket_e \rightarrow \llbracket l \rrbracket_e \quad\quad
+    \llbracket \mcoq{POS} f :: l \rrbracket_e  =  \llbracket f \rrbracket_e \lor \llbracket l \rrbracket_e \qquad
+    \llbracket [] \rrbracket_e =  \mcoq{False} 
   \end{array}
 \]
-For readability, we will write $\Lit{f}$ for $\icoq{POS} f$ and
-$\Lit{f} \to$ for $\icoq{NEG} f$. A singleton clause $[\icoq{NEG} f]$
+For readability, we will write $\Lit{f}$ for $\mcoq{POS} f$ and
+$\Lit{f} \to$ for $\mcoq{NEG} f$. A singleton clause $[\mcoq{NEG} f]$
 will be written $\Lit{f} \to \bot$.  In the remaining, we have the
 invariant that the negative literals are always before the positive
 literals.  As a result, a general clause
-$[\icoq{NEG} f_1 ; \dots; \icoq{NEG} f_i; \icoq{POS}
-g_1;\dots;\icoq{POS} g_j ]$ will be written
+$[\mcoq{NEG} f_1 ; \dots; \mcoq{NEG} f_i; \mcoq{POS}
+g_1;\dots;\mcoq{POS} g_j ]$ will be written
 $\Lit{f_1} \to \dots \to \Lit{f_i} \to \Lit{g_1} \lor \dots \lor
 \Lit{g_j}$ or more compactly
 $\bigwedge_i \Lit{f_i} \to \bigvee_j \Lit{g_j}$.  Moreover, we define
@@ -379,22 +381,22 @@ $\neg \Lit{f} = \Lit{f} \to$ and $\neg {\Lit{f \to}} = \Lit{f}$.
 \subsubsection{Introduction Rule}
 Before running the CNF conversion \emph{per se}, we inspect the
 formula and perform \emph{reductio ad adsurdum} if possible. The
-function \icoq{intro_impl} performs the introduction rule for
+function \mcoq{intro_impl} performs the introduction rule for
 implication with the twist that the conclusion is double negated if it
-is decidable. Therefore, \icoq{intro_impl: HFormula #$\to$# (list literal * HFormula)}
+is decidable. Therefore, \mcoq{intro_impl: HFormula #$\to$# (list literal * HFormula)}
 takes as input a hash-consed formula and returns a pair
 $(l,c)$ where $l$ are hypotheses and $c$ is the conclusion.
 %%where
-%%\icoq{None} indicates that the conclusion is \icoq{False} thus
+%%\mcoq{None} indicates that the conclusion is \mcoq{False} thus
 %%enabling classical reasoning.
 \begin{minted}{coq}
 intro_impl (LIMPL  l r) = if is_dec r then ((NEG r):: map POS l , HLFF)
                                       else (map POS l, r)
 intro_impl f   = if is_dec f then ([NEG f] , HLFF) else ([], f)
 \end{minted}
-The constant \icoq{HLFF} is the hash-consed formula \icoq{LFF}
-\emph{i.e.}, the syntax for the proposition \icoq{False}.  The
-\icoq{is_dec} predicate is implemented by a boolean flag
+The constant \mcoq{HLFF} is the hash-consed formula \mcoq{LFF}
+\emph{i.e.}, the syntax for the proposition \mcoq{False}.  The
+\mcoq{is_dec} predicate is implemented by a boolean flag
 stored together with the hash-cons of the formula. It is recursively
 propagated from atomic propositions that are known to be classical
 \emph{i.e.}, we have $r \lor \neg r$.
@@ -402,22 +404,22 @@ propagated from atomic propositions that are known to be classical
 \subsubsection{Construction of the CNF}
 The next step consists in computing the CNF of the literals and of the
 formula in the conclusion.  We recursively compute for a positive literal
-\icoq{CNF-} \emph{i.e.}, a set of clauses modelling the elimination rule; and for a
-negative literal (or the conclusion) \icoq{CNF+} \emph{i.e.}, a set of clauses
+\mcoq{CNF-} \emph{i.e.}, a set of clauses modelling the elimination rule; and for a
+negative literal (or the conclusion) \mcoq{CNF+} \emph{i.e.}, a set of clauses
 modelling the introduction rule.
 \[
   \begin{array}{cc}
     \dfrac{ f = (f_1 \land \dots \land f_n) }
     {
     \begin{array}{l}
-      \icoq{AND-}(f) = \{\Lit{f} \to \Lit{f_1}; \dots; \Lit{f} \to \Lit{f_n}\}  \\
-      \icoq{AND+}(f) = \{\Lit{f_1} \to \dots \to \Lit{f_n} \to \Lit{f} \}
+      \mcoq{AND-}(f) = \{\Lit{f} \to \Lit{f_1}; \dots; \Lit{f} \to \Lit{f_n}\}  \\
+      \mcoq{AND+}(f) = \{\Lit{f_1} \to \dots \to \Lit{f_n} \to \Lit{f} \}
     \end{array}} &
                    \dfrac{ f = (f_1 \lor \dots \lor f_n) }
                    {
                    \begin{array}{l}
-                   \icoq{OR-}(f)=\{\Lit{f} \to \Lit{f_1} \lor \dots \lor \Lit{f_n}\}\\
-                     \icoq{OR+}(f)=\{\Lit{f_1} \to  \Lit{f} ;  \ldots ; \Lit{f_n} \to \Lit{f}\}               
+                   \mcoq{OR-}(f)=\{\Lit{f} \to \Lit{f_1} \lor \dots \lor \Lit{f_n}\}\\
+                     \mcoq{OR+}(f)=\{\Lit{f_1} \to  \Lit{f} ;  \ldots ; \Lit{f_n} \to \Lit{f}\}               
                    \end{array}
     }
   \end{array}
@@ -426,29 +428,29 @@ modelling the introduction rule.
   \dfrac{ f = (f_1 \to \dots \to f_n \to r) }
   {
     \begin{array}{l}    
-      \icoq{IMPL-}(f)= \{\Lit{f} \to \Lit{f_1} \to \dots \to \Lit{f_n} \to \Lit{r}\} \\
-      \icoq{IMPL+}(f)= \{\Lit{r} \to \Lit{f}\} \cup  \bigcup_{\icoq{is_dec}\ f_i} \{\Lit{f_i} \lor \Lit{f}\}
+      \mcoq{IMPL-}(f)= \{\Lit{f} \to \Lit{f_1} \to \dots \to \Lit{f_n} \to \Lit{r}\} \\
+      \mcoq{IMPL+}(f)= \{\Lit{r} \to \Lit{f}\} \cup  \bigcup_{\mcoq{is_dec}\ f_i} \{\Lit{f_i} \lor \Lit{f}\}
     \end{array}
     }
   \]
 This clausal encoding is correct and the generated clauses are both classical and intuitionistic tautologies.
-Except for \icoq{IMPL+}, the clausal encoding is also complete \emph{e.g.}, we have
+Except for \mcoq{IMPL+}, the clausal encoding is also complete \emph{e.g.}, we have
 \[
 \begin{array}{lcl}
-  \icoq{CNF+}(f_1\land \dots \land f_n) \cup \{ \Lit{f_1} \land \dots \land \Lit{f_n} \}   &\vdash& \Lit{f_1\land \dots \land f_n}\\
-  \icoq{CNF-}(f_1\land \dots \land f_n) \cup \{ \Lit{f_1 \land \dots \land  f_n} \}  &\vdash& \Lit{f_1} \land \dots \land \Lit{f_n}\\
+  \mcoq{CNF+}(f_1\land \dots \land f_n) \cup \{ \Lit{f_1} \land \dots \land \Lit{f_n} \}   &\vdash& \Lit{f_1\land \dots \land f_n}\\
+  \mcoq{CNF-}(f_1\land \dots \land f_n) \cup \{ \Lit{f_1 \land \dots \land  f_n} \}  &\vdash& \Lit{f_1} \land \dots \land \Lit{f_n}\\
 \end{array}
 \]
 %
-For \icoq{IMPL+}, if not all the $f_i$ are classical propositions, the
+For \mcoq{IMPL+}, if not all the $f_i$ are classical propositions, the
 clausal encoding is partial and we also keep the \emph{implication
   clause} $(\Lit{f_1} \to \dots \to \Lit{r}) \to \Lit{f}$ for later processing.  An
-exception is when we intend to prove \icoq{False}.  In that case, the
-\icoq{IMPL+} rule may drop the requirement on the decidability of the
+exception is when we intend to prove \mcoq{False}.  In that case, the
+\mcoq{IMPL+} rule may drop the requirement on the decidability of the
 $f_i$ thus providing a complete clausal encoding.
 This is sound because for any $f=(f_1 \to \dots \to f_n \to r)$,
 $
-  (\Lit{r} \to \Lit{f}) \land \bigwedge_{f_i} (\Lit{f_i} \lor \Lit{f}) \to \icoq{False}
+  (\Lit{r} \to \Lit{f}) \land \bigwedge_{f_i} (\Lit{f_i} \lor \Lit{f}) \to \mcoq{False}
 $
 is an intuitionistic tautology.% for ($f = (f_1 \to \dots \to f_n \to r)$).
 
@@ -461,9 +463,9 @@ is an intuitionistic tautology.% for ($f = (f_1 \to \dots \to f_n \to r)$).
   \[
     \left\{\Lit{a \to (b\land c)} \right\}\vdash b \lor (a \to c)
   \]
-  We compute $\icoq{CNF-}$ for the hypothesis \emph{i.e.} $\icoq{IMPL-}(\Lit{a \to (b\land c)})$, and $\icoq{CNF+}$ for the conclusion \emph{i.e.}, 
-  $\icoq{OR+}(\Lit{d \lor (a \to c)})$.
-  Recursively, we compute $\icoq{AND-}(b \land c)$ and $\icoq{IMPL+}(a \to c)$ and eventually obtain
+  We compute $\mcoq{CNF-}$ for the hypothesis \emph{i.e.} $\mcoq{IMPL-}(\Lit{a \to (b\land c)})$, and $\mcoq{CNF+}$ for the conclusion \emph{i.e.}, 
+  $\mcoq{OR+}(\Lit{d \lor (a \to c)})$.
+  Recursively, we compute $\mcoq{AND-}(b \land c)$ and $\mcoq{IMPL+}(a \to c)$ and eventually obtain
   \[\left\{
     \begin{array}{l}
       \Lit{a \to (b \land c) }, \Lit{a \to (b \land c)} \to \Lit{a} \to \Lit{b \land c},\\
@@ -485,16 +487,16 @@ Once a clause is reduced to a single literal, say $l$, \emph{unit
   propagation} simplifies all the remaining clauses using $l$. There
 are three cases to consider.  If a clause $c$ does not mention $l$,
 it is left unchanged. If the literal $l$ belongs to the clause $c$,
-the clause is redundant and it is removed (see \icoq{R1} and
-\icoq{R2}). If the negation of the literal $l$ belongs to the clause,
-we deduce the simplified clause $c \setminus \neg l$ (see \icoq{M1} and \icoq{M2}). In logic terms,
+the clause is redundant and it is removed (see \mcoq{R1} and
+\mcoq{R2}). If the negation of the literal $l$ belongs to the clause,
+we deduce the simplified clause $c \setminus \neg l$ (see \mcoq{M1} and \mcoq{M2}). In logic terms,
 we have the following inferences:
 \[
-  \icoq{R1}\dfrac{ p }{ p \lor r } \qquad
-  \icoq{R2}\dfrac {p \to \bot }{ p \to r } \qquad 
-  \icoq{M1}\dfrac{p \quad p \to r}
+  \mcoq{R1}\dfrac{ p }{ p \lor r } \qquad
+  \mcoq{R2}\dfrac {p \to \bot }{ p \to r } \qquad 
+  \mcoq{M1}\dfrac{p \quad p \to r}
   { r }  \qquad
-  \icoq{M2}\dfrac{p \to \bot \quad p \lor r}{r} 
+  \mcoq{M2}\dfrac{p \to \bot \quad p \lor r}{r} 
   \qquad
 \]
 In the following, a literal $l$ is said to be \emph{watched} if
@@ -508,7 +510,7 @@ produce new unit clauses. Said otherwise, it not necessary to traverse
 clauses where at least 2 literals are watched.
 %
 As a result, a clause that is neither the empty clause nor the unit clause is
-represented by the type \icoq{watched_clause} given below.
+represented by the type \mcoq{watched_clause} given below.
 \begin{minted}{coq}
 Record watched_clause:={
   watch1 : literal;  watch2 : literal; unwatched : list literal }.
@@ -531,18 +533,18 @@ Tree~\cite{Okasaki98fastmergeable}.
 %
 In order to implement so-called \emph{non-chronological backtracking} (see Section~\ref{sec:case-split}),
 we also track the set of literals that are needed to deduce a clause. As a
-result, each clause is annotated  with a set of literals \icoq{LitSet.t}.
+result, each clause is annotated  with a set of literals \mcoq{LitSet.t}.
 %that is also represented using Patricia Trees.
 \begin{minted}{coq}
   Record Annot (A: Type) := { elt := A ; deps := LitSet.t }
 \end{minted}
 Therefore, unit propagation
-operates on the following \icoq{watch_map} data-structure.
+operates on the following \mcoq{watch_map} data-structure.
 \begin{minted}{coq}
 Definition clause_set := ptrie (Annot watched_clause).
 Definition watch_map  := ptrie (clause_set * clause_set).
 \end{minted}
-A \icoq{watch_map} $m$ maps a propositional variable $f$ \emph{i.e.},
+A \mcoq{watch_map} $m$ maps a propositional variable $f$ \emph{i.e.},
 a hash-consed formula, to two sets $(n,s)$ of clauses where clauses in $n$ are watched by $\Lit{f} \to$ and clauses in $p$ 
 are watched  by $\Lit{f}$. More precisely, we have
 \[
@@ -552,32 +554,32 @@ are watched  by $\Lit{f}$. More precisely, we have
   \end{array}
 \]
 Suppose that we perform unit propagation for the literal
-$\Lit{f}$ for a \icoq{watched_map} $m$ such that $m[f] = (n,p)$.
+$\Lit{f}$ for a \mcoq{watched_map} $m$ such that $m[f] = (n,p)$.
 The clauses in $p$ are redundant and can be dropped; the clauses in $n$
 need to be processed and reduced. The reduction takes as argument the
 set of literals that are currently assigned, a watched clause $c$ and
-returns an annotated clause \icoq{Annot clause} where the type
-\icoq{clause} is given below
+returns an annotated clause \mcoq{Annot clause} where the type
+\mcoq{clause} is given below
 \begin{minted}{coq}
 Inductive clause:=|EMPTY |TRUE |UNIT (l:literal)|CLAUSE (wc:watched_clause)
 \end{minted}
-\icoq{EMPTY} represents the \emph{empty} clause, \emph{i.e.} a
+\mcoq{EMPTY} represents the \emph{empty} clause, \emph{i.e.} a
 contradiction. In that case, unit propagation concludes the proof.
 %
-\icoq{TRUE} represents a redundant clause that will be dropped.
+\mcoq{TRUE} represents a redundant clause that will be dropped.
 %
-\icoq{UNIT l} is a unit clause to be propagated and \icoq{CLAUSE wc} is a watched clause.
+\mcoq{UNIT l} is a unit clause to be propagated and \mcoq{CLAUSE wc} is a watched clause.
 
 Without loss of generality, suppose that $\Lit{f}$ belongs to the set of assigned
-literals \icoq{s} and that we have a clause $c$ of the form:
+literals \mcoq{s} and that we have a clause $c$ of the form:
 \[
-  c = \{| \icoq{watch1} := \neg \Lit{f}  ; \icoq{watch2} := x ;
-  \icoq{unwatched} := [y_1;\dots;y_n ;]|\}
+  c = \{| \mcoq{watch1} := \neg \Lit{f}  ; \mcoq{watch2} := x ;
+  \mcoq{unwatched} := [y_1;\dots;y_n ;]|\}
 \]
-The \icoq{reduce} function takes as input the watched literal $x$ and aims at finding in the list
-$[y_1; y_n;\dots; y_n]$ a watched literal $y_i$ (\emph{i.e.}, $y_i$ is not assigned in \icoq{s})
+The \mcoq{reduce} function takes as input the watched literal $x$ and aims at finding in the list
+$[y_1; y_n;\dots; y_n]$ a watched literal $y_i$ (\emph{i.e.}, $y_i$ is not assigned in \mcoq{s})
 and return as clause the rest of the
-list. %The argument \icoq{d} is used to record the literals in the
+list. %The argument \mcoq{d} is used to record the literals in the
 %clause that are known to be assigned.
 \begin{minted}[escapeinside=\#\#,mathescape=true]{coq}
   reduce s d x [] = {| elt := UNIT x ; deps := d |}
@@ -587,38 +589,38 @@ list. %The argument \icoq{d} is used to record the literals in the
     let wc := {| watch1 := x ; watch2 := y ; unwatched := l |} in
     {| elt := CLAUSE wc ; deps := d |} when y #$\notin$# s
 \end{minted}
-If the list is empty, we produce the unit clause \icoq{UNIT} $x$ and unit
+If the list is empty, we produce the unit clause \mcoq{UNIT} $x$ and unit
 propagation will be recursively called for $x$.  Let $y$ be the head of the list
 $l$.  If $y$ is not assigned in $s$, we return a
 novel clause where the watched literals are $x$ and $y$.
 %
 If $y$ is already assigned with the same polarity in $s$ ($y\in s$), the clause
 is redundant and can be dropped.  If $y$ is already assigned but with
-opposite polarity ($\neg y \in \icoq{s}$), the reduction is recursively called threading along
+opposite polarity ($\neg y \in \mcoq{s}$), the reduction is recursively called threading along
 the dependencies of the literal $y$.
 %
 \begin{example}
   Suppose that the set of assigned literals is given by
-  $\icoq{s} = \{f; \neg y_1; \neg y_n \}$ and we perform unit
+  $\mcoq{s} = \{f; \neg y_1; \neg y_n \}$ and we perform unit
   propagation over the clause $c$.  By construction, we know that
-  neither $x$ nor $\neg x$ are assigned in $\icoq{s}$. To get a
+  neither $x$ nor $\neg x$ are assigned in $\mcoq{s}$. To get a
   well-defined watched clause with 2 watched literals, we need to find
   a replacement for the literal $\neg \Lit{f}$ in the list
   $[y_1;y_2;\ldots; y_n]$.
   %
-  As $\{\neg y_1, \neg y_n\} \subseteq  \icoq{s}$, a greedy unit propagation would deduce that
+  As $\{\neg y_1, \neg y_n\} \subseteq  \mcoq{s}$, a greedy unit propagation would deduce that
   $y_1$ and $y_n$ can be removed but as the prohibitive cost of a linear scan of the whole clause.
   The idea of lazy unit propagation is to stop at the first unassigned literal \emph{i.e.} $y_2$.
   Therefore, we generate the watched clause
   \[
-    \{ \icoq{watche1} := x ; \icoq{watche2} := y_2 ; \icoq{unwatched} := [ y_3;\dots; y_n] \}
+    \{ \mcoq{watche1} := x ; \mcoq{watche2} := y_2 ; \mcoq{unwatched} := [ y_3;\dots; y_n] \}
     \]
 %%     In logic terms, we have performed the following \emph{modus ponens} ignoring $y_n$
 %%     \[
 %%       \dfrac{
-%%         f \quad y_1 \quad f \to x \to y_1 \to y_2 \to \dots  \to y_n \to \icoq{False}
+%%         f \quad y_1 \quad f \to x \to y_1 \to y_2 \to \dots  \to y_n \to \mcoq{False}
 %%       }
-%%       {  x \to y_2 \to \dots \to y_n \to \icoq{False} }
+%%       {  x \to y_2 \to \dots \to y_n \to \mcoq{False} }
 %%     \]
 \end{example}
 
@@ -628,7 +630,7 @@ the dependencies of the literal $y$.
 
 When all the unit clauses are propagated, the solver performs a
 case-split over a clause. The clause needs to represent a
-disjunction. If the conclusion is \icoq{False}, any clause may be
+disjunction. If the conclusion is \mcoq{False}, any clause may be
 selected. Otherwise, the clause may only contain  either positive literals or  negative
 \emph{classical} literals. The soundness of this argument is expressed by
 the following  inferences.
@@ -689,19 +691,19 @@ the second case of the case-split over $H_2$.
 \end{example}
 
 %
-A propositional prover has the idealised type \icoq{ProverT} defined below.
+A propositional prover has the idealised type \mcoq{ProverT} defined below.
 \begin{minted}{coq}
 ProverT := state #$\to$# HFormula #$\to$# option LitSet.t
 \end{minted}
-It takes as input the prover state \icoq{st}, and the formula
-to prove \icoq{g} and returns, upon success, %a list of learnt clauses together with
+It takes as input the prover state \mcoq{st}, and the formula
+to prove \mcoq{g} and returns, upon success, %a list of learnt clauses together with
 the set of literals that are needed for the proof.
 %
-Details about the components of \icoq{state} are given in Section~\ref{sec:solver-state}.
+Details about the components of \mcoq{state} are given in Section~\ref{sec:solver-state}.
 %
-The \icoq{case_split} algorithm is parametrised by a prover \icoq{Prover:ProverT}.
-It takes as input a clause \icoq{cl} and returns a prover performing a case-analysis over all the
-literals of the input clause \icoq{cl}. In addition to a set of
+The \mcoq{case_split} algorithm is parametrised by a prover \mcoq{Prover:ProverT}.
+It takes as input a clause \mcoq{cl} and returns a prover performing a case-analysis over all the
+literals of the input clause \mcoq{cl}. In addition to a set of
 literals, it returns a boolean indicating whether backjumping is
 possible.
 \begin{minted}[escapeinside=\#\#,mathescape=true]{coq}
@@ -718,18 +720,18 @@ Fixpoint case_split cl st g  :=
                                      else Some(false, d' #$\cup$# (d #$\setminus$# {f}))
                     end end end.
 \end{minted}
-If the clause is empty \emph{i.e.}, it denotes \icoq{False}, the proof
-is finished.  Suppose that \icoq{f} is the first literal of the clause
-\icoq{cl}, the prover is recursively called with the state \icoq{st}
-augmented with the unit clause $f$. If the proof \icoq{d} does not
-require \icoq{f} and all the literals in \icoq{d} are assigned in the current
-state (\icoq{st} $\vdash$ d), the whole case-split is spurious and the
+If the clause is empty \emph{i.e.}, it denotes \mcoq{False}, the proof
+is finished.  Suppose that \mcoq{f} is the first literal of the clause
+\mcoq{cl}, the prover is recursively called with the state \mcoq{st}
+augmented with the unit clause $f$. If the proof \mcoq{d} does not
+require \mcoq{f} and all the literals in \mcoq{d} are assigned in the current
+state (\mcoq{st} $\vdash$ d), the whole case-split is spurious and the
 prover returns immediately.  Otherwise, we recursively call
-\icoq{case_split} and return the updated set of literals needed by the proof.
+\mcoq{case_split} and return the updated set of literals needed by the proof.
 %
-The literal \icoq{f} is momentarily removed from the dependencies of
-\icoq{d} but the dependencies are adjusted just after the
-\icoq{case_split} call by adding the dependencies of the clause \icoq{cl}.
+The literal \mcoq{f} is momentarily removed from the dependencies of
+\mcoq{d} but the dependencies are adjusted just after the
+\mcoq{case_split} call by adding the dependencies of the clause \mcoq{cl}.
 
 \subsection{Implication clauses}
 When there is no clause to branch over, the prover considers 
@@ -743,15 +745,15 @@ Fixpoint prover_arrows (l : list literal) (st: state) (g: HFormula)  :=
              | Some _ => Prover (st #$\cup$# f) g  | None => prover_arrows l st g
              end  end.
 \end{minted}
-The function \icoq{prover_arrows} takes as argument a list \icoq{l} of
-literals.  A literal \icoq{f} in the list is of the form
-$\icoq{POS} (\icoq{LIMPL}\; [a_1;...;a_n]\; b)$ which encodes an \emph{implication clause}
+The function \mcoq{prover_arrows} takes as argument a list \mcoq{l} of
+literals.  A literal \mcoq{f} in the list is of the form
+$\mcoq{POS} (\mcoq{LIMPL}\; [a_1;...;a_n]\; b)$ which encodes an \emph{implication clause}
 $\Lit{a_1} \to \dots \to \Lit{a_n} \to (\Lit{a_1 \to \dots \to a_n \to b})$ which was left 
-aside during the  CNF conversion. % is incomplete if all the \icoq{a}s are not \emph{classical} propositions.
+aside during the  CNF conversion. % is incomplete if all the \mcoq{a}s are not \emph{classical} propositions.
 %
 The prover is recursively called with, as goal,
-the formula $\bigwedge_i a_i \to b$. If the proof succeeds, the literal \icoq{f} holds
-and the proof continues with a state augmented with \icoq{f}.
+the formula $\bigwedge_i a_i \to b$. If the proof succeeds, the literal \mcoq{f} holds
+and the proof continues with a state augmented with \mcoq{f}.
 Otherwise, the prover tries another literal.
 %
 %%This is the only place where backtracking is needed.
@@ -777,22 +779,22 @@ Record Thy := {
  thy_prover_sound : #$\forall$# hm hm' cl cl', thy_prover hm cl = Some (hm',cl')
     #$\to$# #$\llbracket$#cl'#$\rrbracket$#  #$\land$# hm #$\sqsubseteq$ #hm' #$\land$# #$\forall$# l #$\in$# cl', l #$\in$# hm'  }
 \end{minted}
-A \icoq{thy_prover} takes as input a hash-cons map \icoq{hm} and a
-list of literals \icoq{cl}.  The hash-cons map \icoq{hm} contains the
-currently hash-consed terms. The literals in the list \icoq{cl} are
+A \mcoq{thy_prover} takes as input a hash-cons map \mcoq{hm} and a
+list of literals \mcoq{cl}.  The hash-cons map \mcoq{hm} contains the
+currently hash-consed terms. The literals in the list \mcoq{cl} are
 obtained from the current state of the SAT solver and are restricted
-to atomic formulae \emph{i.e.}, \icoq{LAT i} for some \icoq{i}.
+to atomic formulae \emph{i.e.}, \mcoq{LAT i} for some \mcoq{i}.
 %
 The theory prover may either fail to make progress or return an
-updated hash-cons map \icoq{hm'} and a clause \icoq{cl'} such that
+updated hash-cons map \mcoq{hm'} and a clause \mcoq{cl'} such that
 \begin{enumerate}[i)]
-\item the clause \icoq{cl'} holds;
-\item the literals in \icoq{cl'} are correctly hash-consed in \icoq{hm'};
-\item the updated hash-cons map \icoq{hm'} contains more hash-consed formulae than \icoq{hm}.
+\item the clause \mcoq{cl'} holds;
+\item the literals in \mcoq{cl'} are correctly hash-consed in \mcoq{hm'};
+\item the updated hash-cons map \mcoq{hm'} contains more hash-consed formulae than \mcoq{hm}.
 \end{enumerate}
-Typically, the clause \icoq{cl'} is a conflict clause and therefore
-the literals of \icoq{cl'} are including in those of
-\icoq{cl}. However, we open the possibility to perform theory
+Typically, the clause \mcoq{cl'} is a conflict clause and therefore
+the literals of \mcoq{cl'} are including in those of
+\mcoq{cl}. However, we open the possibility to perform theory
 propagation and generate a clause made of new literals.
 %
 
@@ -807,35 +809,35 @@ Record state := {
  clauses         : watch_map }.
 \end{minted}
 \begin{itemize}
-\item The field \icoq{fresh_clause_id} is a fresh index that is incremented
+\item The field \mcoq{fresh_clause_id} is a fresh index that is incremented
   each time a novel clause is created.
-\item The field \icoq{hconsmap} is only
+\item The field \mcoq{hconsmap} is only
 updated by the theory prover and is used to ensure well-formedness
 conditions about hash-consing.
-\item The field \icoq{arrows} contains a list of literals.  Each
-  literal is of the form $\icoq{IMPL}[a_1;\dots;a_n] b$ and represent
+\item The field \mcoq{arrows} contains a list of literals.  Each
+  literal is of the form $\mcoq{IMPL}[a_1;\dots;a_n] b$ and represent
   an \emph{implication clauses} \emph{i.e.},
   $(\Lit{a_1} \to \dots \to \Lit{a_i} \to \Lit{b}) \to Lit{a_1 \to
     \dots \to a_i \to b}$ which could not be turned into a proper
   \emph{flat} clause during CNF conversion.
 %
-\item The field \icoq{wneg} contains a set of hash-cons indexes
+\item The field \mcoq{wneg} contains a set of hash-cons indexes
 corresponding to watched negative literals. These literals are added
 to the list of literals sent to the theory prover.
-\item The field \icoq{defs} is a pair of sets of hash-cons indexes.
+\item The field \mcoq{defs} is a pair of sets of hash-cons indexes.
 These are used for memoizing the CNF+ and CNF- computations.
-\item The field \icoq{units} encodes using a Patricia Tree the set of
+\item The field \mcoq{units} encodes using a Patricia Tree the set of
 assigned literals.  The boolean indicates whether the literal
 is positive or negative and the annotation tells which sets of initial
 literals were needed for the deduction.
-\item The field \icoq{unit_stack} is the stack of literals for which
+\item The field \mcoq{unit_stack} is the stack of literals for which
   unit propagation needs to be run.
-\item The field \icoq{clauses} contains the indexed \icoq{watched_clauses}.
+\item The field \mcoq{clauses} contains the indexed \mcoq{watched_clauses}.
 \end{itemize}
 
 The type of the implemented prover is slightly more complicated that what we explained in the Section~\ref{sec:case-split}.
-In addition to a set of literals, it also threads along a \icoq{hmap} and a list of clauses learnt by theory reasoning.
-Theory reasoning is only running if the boolean \icoq{use_prover} is set.
+In addition to a set of literals, it also threads along a \mcoq{hmap} and a list of clauses learnt by theory reasoning.
+Theory reasoning is only running if the boolean \mcoq{use_prover} is set.
 %
 Termination is ensured by provided some fuel computed (without proof) from the size of
 the formula. 
@@ -848,7 +850,7 @@ Fixpoint prover thy use_prover fuel st g :=
     prover_impl_arrows ProverRec ; prover_thy ProverRec thy use_prover) st g
  end.
 \end{minted}
-If the \icoq{prover} does not run out of fuel, it calls in sequence
+If the \mcoq{prover} does not run out of fuel, it calls in sequence
 the different provers described in the previous sections.  After
 performing \emph{unit propagation}, it performs a case-split and
 recursively calls the prover. If no case-split is possible, it tries
@@ -866,7 +868,7 @@ derived, theory reasoning is called.
   unit propagation nor case-splitting is possible.  Yet, we have a
   single \emph{implication clause}
   $(\Lit{a} \to \Lit{c}) \to \Lit{a \to c}$.  Hence, we call
-  \icoq{prover_arrows} with the singleton list $[\Lit{a \to c}]$.  To
+  \mcoq{prover_arrows} with the singleton list $[\Lit{a \to c}]$.  To
   prove $\Lit{a \to c}$, we introduce $\Lit{a}$ and attempt to prove
   $c$.  By unit propagation, we derive first $\Lit{b\land c}$
   and then $\Lit{b}$ and $\Lit{c}$; thus concluding the sub-proof.  As
@@ -881,7 +883,7 @@ In this part, we give some insights about the soundness proof that is
 based on three main properties: well-formedness, soundness of
 dependencies and soundness of provers.
 %
-The only axioms of the development are those of the \icoq{Int63} standard library 
+The only axioms of the development are those of the \mcoq{Int63} standard library 
 which define native machine integers.
 
 \subsection{Well-formedness}
@@ -894,74 +896,74 @@ hash-consed literals. Fortunately, most of the generated literals are
 sub-formulae that are obtained by the CNF. The only exception is
 theory reasoning.
 %
-The hash-consed formulae are stored in a map \icoq{m} :
-\icoq{hmap := ptrie (bool*LForm)}.  The keys of the map are the hash-cons indexes
+The hash-consed formulae are stored in a map \mcoq{m} :
+\mcoq{hmap := ptrie (bool*LForm)}.  The keys of the map are the hash-cons indexes
 and the boolean indicates whether the formula is a \emph{classical}
-proposition. The set of hash-consed formulae \icoq{has_form m} is
+proposition. The set of hash-consed formulae \mcoq{has_form m} is
 inductively defined below.
 \[
   \begin{array}{c}
-  \dfrac{m(i) = (true,\icoq{LFF})}
-  {\icoq{LFF}_i^{true} \in \icoq{has_form}\ m }
+  \dfrac{m(i) = (true,\mcoq{LFF})}
+  {\mcoq{LFF}_i^{true} \in \mcoq{has_form}\ m }
   \qquad
-  \dfrac{m(i) = (b,\icoq{LAT i}) \quad b \leftrightarrow \llbracket \icoq{LAT}\ i \rrbracket \lor \neg \llbracket \icoq{LAT}\ i \rrbracket }
-  {\icoq{(LAT i)}_i^b \in \icoq{has_form}\ m }\\
+  \dfrac{m(i) = (b,\mcoq{LAT i}) \quad b \leftrightarrow \llbracket \mcoq{LAT}\ i \rrbracket \lor \neg \llbracket \mcoq{LAT}\ i \rrbracket }
+  {\mcoq{(LAT i)}_i^b \in \mcoq{has_form}\ m }\\
     \\
     \dfrac{
     \begin{array}{c}
-      m(i) = (b,\icoq{LOP}\ o\ [\__{i_1}^{b_1} ; \dots ; \__{i_n}^{b_n}]) \\
-      (f_1)_{i_1}^{b_1} \in \icoq{has_form}\ m \quad \dots \quad (f_n)_{i_n}^{b_n} \in  \icoq{has_form}\ m\\
+      m(i) = (b,\mcoq{LOP}\ o\ [\__{i_1}^{b_1} ; \dots ; \__{i_n}^{b_n}]) \\
+      (f_1)_{i_1}^{b_1} \in \mcoq{has_form}\ m \quad \dots \quad (f_n)_{i_n}^{b_n} \in  \mcoq{has_form}\ m\\
       b \leftrightarrow b_1 \land \dots \land b_n
     \end{array}}
-    {(\icoq{LOP}\ o\  [(f_1)_{i_1}^{b_1}; \dots ; (f_n)_{i_n}^{b_n}])_i^b \in  \icoq{has_form}\ m
+    {(\mcoq{LOP}\ o\  [(f_1)_{i_1}^{b_1}; \dots ; (f_n)_{i_n}^{b_n}])_i^b \in  \mcoq{has_form}\ m
     }\\
     \\
     \dfrac{
     \begin{array}{c}
-      m(i) = (b,\icoq{LIMPL} [\__{i_1}^{b_1} ; \dots ; \__{i_n}^{b_n}]\ \__{i_0}^{b_0}) \\
-      (f_0)_{i_0}^{b_0} \in \icoq{has_form}\ m \quad \dots \quad (f_n)_{i_n}^{b_n} \in  \icoq{has_form}\ m\\
+      m(i) = (b,\mcoq{LIMPL} [\__{i_1}^{b_1} ; \dots ; \__{i_n}^{b_n}]\ \__{i_0}^{b_0}) \\
+      (f_0)_{i_0}^{b_0} \in \mcoq{has_form}\ m \quad \dots \quad (f_n)_{i_n}^{b_n} \in  \mcoq{has_form}\ m\\
       b \leftrightarrow b_0 \land \dots \land b_n
     \end{array}}
-    {(\icoq{LIMP} [(f_1)_{i_1}^{b_1}; \dots ; (f_n)_{i_n}^{b_n}]\ (f_0)_{i_0}^{b_0})_i^b \in  \icoq{has_form}\ m
+    {(\mcoq{LIMP} [(f_1)_{i_1}^{b_1}; \dots ; (f_n)_{i_n}^{b_n}]\ (f_0)_{i_0}^{b_0})_i^b \in  \mcoq{has_form}\ m
     }
   \end{array}    
 \]
 Essentially, this consists in checking that all the sub-formulae are
-stored within the hmap \icoq{m} when only considering the top
+stored within the hmap \mcoq{m} when only considering the top
 constructor and the hash-cons index of the sub-formulae.
 %
 The advantage of this formulation is that
-$f_i^b \in \icoq{hash_form}\ m$ can be checked algorithmically by a
+$f_i^b \in \mcoq{hash_form}\ m$ can be checked algorithmically by a
 linear pass over the formula $f$.
 %
 This definition also entails that formulae with the same hash-cons index are the same.
 \[
-f_i^{b_1} \in \icoq{has_form}\ m \land g_i^{b_2} \in \icoq{has_form}\ m \to  f_i^{b_1} = g_i^{b_2}
+f_i^{b_1} \in \mcoq{has_form}\ m \land g_i^{b_2} \in \mcoq{has_form}\ m \to  f_i^{b_1} = g_i^{b_2}
 \]
 
 Our well-formedness conditions state that a solver state
-\icoq{st:state} only contains hash-consed formulae. In particular, all
+\mcoq{st:state} only contains hash-consed formulae. In particular, all
 the literals in the clauses are hash-consed formulae.
 %
 As Patricia Trees come with structural invariants, every Patricia Tree needs to be well-formed. 
 %
 In the prover state, the set of assigned literals (see the
-\icoq{units} field) is represented by a Patricia Tree \icoq{ptrie (Annot.t bool)} where the keys are hash-consed indexes.  In this
+\mcoq{units} field) is represented by a Patricia Tree \mcoq{ptrie (Annot.t bool)} where the keys are hash-consed indexes.  In this
 case, the well-formedness conditions requires that there exists a
 hash-consed formula corresponding to this index.  As all the formulae
 with the same hash-cons index are equal this identifies a unique
 formula.
 \[
-  \icoq{wf_units_lit}\ u\ m = \forall i,v, u(i) = v \to \exists f_i^b, \icoq{has_form}\ m\ f_i^b
+  \mcoq{wf_units_lit}\ u\ m = \forall i,v, u(i) = v \to \exists f_i^b, \mcoq{has_form}\ m\ f_i^b
 \]
 The proofs of preservation are compositional and do not pose any particular issue.
 
 \subsection{Soundness of Dependencies}
 
 The logical objects in the proof state are the set of indexed watched
-clauses (\icoq{clauses}) , the set of assigned literals (\icoq{units})
+clauses (\mcoq{clauses}) , the set of assigned literals (\mcoq{units})
 and the stack of literals that are yet to be unit-propagated
-(\icoq{unit_stack}). Each clause (or literal) is also
+(\mcoq{unit_stack}). Each clause (or literal) is also
 annotated by the set of literals needed for the deduction.
 %
 These sets are represented by Patricia Trees using hash-consed indexes as keys.
@@ -994,14 +996,14 @@ Syntactically, the conjunction $d_1 \land d_2$ is modelled by the union $d_1 \cu
 \[
   \llbracket d_1 \cup d_2 \rrbracket_m = \llbracket d_1 \rrbracket_m \land \llbracket d_1 \rrbracket_m
 \]
-Given a prover state \icoq{st},
-$\llbracket \icoq{st} \rrbracket^{dep}$ holds if all the clauses
+Given a prover state \mcoq{st},
+$\llbracket \mcoq{st} \rrbracket^{dep}$ holds if all the clauses
 (resp. literals) in the state have correct dependencies.  The proofs that the
 dependencies are correct are also compositional but require
 well-formedness conditions to hold.
 
 \subsection{Soundness of Provers}
-Upon success, a prover \icoq{p:ProverT} returns a set of valid learnt
+Upon success, a prover \mcoq{p:ProverT} returns a set of valid learnt
 clause, an updated hash-cons map but also a set of literals that are
 sufficient to entail a conflict.  The soundness of provers is then
 stated by the following definition.
@@ -1011,12 +1013,12 @@ Definition sound_prover (prover: ProverT) (st: state) :=
  prover st g = Success (m,lc,d) #$\to$#
  (#$\llbracket$#st#$\rrbracket$# #$\to$# #$\llbracket$#st#$\rrbracket^{dep}$# #$\to$# #$\llbracket$#g#$\rrbracket$#) #$\land$# (#$\llbracket$#st#$\rrbracket^{dep}$# #$\to$# #$\llbracket$#d#$\rrbracket_m$# #$\to$# #$\llbracket$#g#$\rrbracket$#)  #$\land$# #$\bigwedge_{c \in lc}$# #$\llbracket$#c#$\rrbracket$#
 \end{minted}
-Therefore, soundness requires to prove that the goal formula \icoq{g}
+Therefore, soundness requires to prove that the goal formula \mcoq{g}
 is entailed by either the clauses in the state and their dependencies
 or the dependencies alone and the set of literals $d$.
 %
 Both properties are needed in order to prove that \emph{backjumping} is correct.
-We also have to prove that the clauses \icoq{lc} obtained by theory reasoning are
+We also have to prove that the clauses \mcoq{lc} obtained by theory reasoning are
 sound. 
 %
 Sometimes, the fact that we use classical reasoning in an
@@ -1027,19 +1029,19 @@ For instance, in a pure classical context, the CNF
 of a formula $f$ generates tautologies and the correctness can be
 directly stated by
 \[
-  \forall cl, cl \in \icoq{cnf}\ f \to \llbracket cl \rrbracket
+  \forall cl, cl \in \mcoq{cnf}\ f \to \llbracket cl \rrbracket
 \]
 The correctness of our CNF depends on the goal formula. For instance,
-if the conclusion is \icoq{False}, De Morgan laws are admissible.
+if the conclusion is \mcoq{False}, De Morgan laws are admissible.
 Therefore, our formulation is the following.
 \[
-  ((\forall cl, cl \in \icoq{cnf}\ f \to \llbracket cl \rrbracket) \to \llbracket g\rrbracket) \to \llbracket g\rrbracket
+  ((\forall cl, cl \in \mcoq{cnf}\ f \to \llbracket cl \rrbracket) \to \llbracket g\rrbracket) \to \llbracket g\rrbracket
 \]
-Note that if $g=\icoq{False}$, we get a double negation.
-For most of our proof state transformation, say \icoq{T}, a simplified  correctness lemma has the form
+Note that if $g=\mcoq{False}$, we get a double negation.
+For most of our proof state transformation, say \mcoq{T}, a simplified  correctness lemma has the form
 \[
-  \icoq{wf_state}\ st\ \to
-  (\llbracket \icoq{T}\ st \rrbracket \to \llbracket g \rrbracket) \to 
+  \mcoq{wf_state}\ st\ \to
+  (\llbracket \mcoq{T}\ st \rrbracket \to \llbracket g \rrbracket) \to 
   (\llbracket st \rrbracket \to \llbracket g \rrbracket)
 \]
 
@@ -1048,7 +1050,7 @@ For most of our proof state transformation, say \icoq{T}, a simplified  correctn
 Having a SAT solver for deciding propositional logic, one option is to
 directly perform proof by
 reflection~\cite[Chap. 16]{casteran:hal-00344237}. Using this mode, we
-get a tactic that is similar to the existing \icoq{tauto} with the
+get a tactic that is similar to the existing \mcoq{tauto} with the
 advantage that our reification process detects decidable propositions
 declared using the type-class mechanism~\cite{SozeauO08}.
 %
@@ -1058,8 +1060,8 @@ declared using the type-class mechanism~\cite{SozeauO08}.
 %% Goal forall (x y:Z) (P: Prop), ((x = y) #$\to$# P) <#$\to$# (~ (x = y) \/ P).
 %% Proof. intros. Fail tauto. itauto fail. Qed.
 %% \end{minted}
-%% The tactic \icoq{tauto} fails because this is not an intuitionistic
-%% tautology. \icoq{itauto} succeeds using only propositional reasoning because
+%% The tactic \mcoq{tauto} fails because this is not an intuitionistic
+%% tautology. \mcoq{itauto} succeeds using only propositional reasoning because
 %% it exploits that the equality of integers is decidable.
 %% \end{example}
 
@@ -1089,7 +1091,7 @@ Coq proof engine, \emph{i.e.}, at the level of tactics.
 There, the theory reasoning interface may be implemented by calling
 user-defined tactics.
 %
-The theory prover \icoq{thy_prover} (see Section~\ref{sec:thy-reasoning})
+The theory prover \mcoq{thy_prover} (see Section~\ref{sec:thy-reasoning})
 takes a list of literals and attempts to produce a clause.
 Therefore, to interface with tactics, the followings tasks need to be performed:
 \begin{enumerate}
@@ -1113,9 +1115,9 @@ may trigger, for some tactics, a costly case-analysis which would be
 more efficiently performed at the level of the SAT solver. For this
 purpose, we leverage the type-class mechanism to perform theory
 propagation at the level of individual propositions. For instance, if one of
-the $q_j$ is an equality over \icoq{Z}, say \icoq{x=y}, we 
+the $q_j$ is an equality over \mcoq{Z}, say \mcoq{x=y}, we 
 directly return to the SAT solver the tautology clause
-\icoq{x<y #$\lor$# x=y #$\lor$# y<x}.
+\mcoq{x<y #$\lor$# x=y #$\lor$# y<x}.
 
 If the tactic fails, the unsuccessful goal $G$ is a potential
 counter-example and is returned to the user for inspection.
@@ -1141,7 +1143,7 @@ To minimise the set $J$, a finer grained analysis of the proof term may be possi
 However, there is a sweet spot when the positive literals are classical propositions.
 In that case, the goal $G$ is equivalent to $G'$
 \[
-  G' {:=} \forall_{i\in I} (x_i:p_i), \forall_{j\in J} (y_j:\neg p_j), \icoq{False}
+  G' {:=} \forall_{i\in I} (x_i:p_i), \forall_{j\in J} (y_j:\neg p_j), \mcoq{False}
 \]
 Using this formulation, the same syntactic analysis extracts both a subset
 $I' \subseteq I$ of the negative literals and a subset $J' \subseteq J$ of
@@ -1181,8 +1183,8 @@ Coq proof engine and to perform proof by reflection.
 %% With our SAT solver, we are ready to set up a classic
 %% proof-by-reflection.  However, instead of the formula described in
 %% Section~\ref{sec:syntax}, we take as input formulae that can be
-%% interpreted over both the boolean \icoq{bool:= true| false} and
-%% propositions \icoq{Prop}.  This increases the scope of the solver. Our
+%% interpreted over both the boolean \mcoq{bool:= true| false} and
+%% propositions \mcoq{Prop}.  This increases the scope of the solver. Our
 %% extended syntax of formula is defined below.
 %% \begin{minted}{coq}
 %% Inductive BForm : kind #$\to$# Type :=
@@ -1192,21 +1194,21 @@ Coq proof engine and to perform proof by reflection.
 %% | BOP : forall (k: kind), op #$\to$# HCons.t (BForm k) #$\to$# HCons.t (BForm k) #$\to$# (BForm k)
 %% | BIT : (BForm IsBool) #$\to$# BForm IsProp.
 %% \end{minted}
-%% where \icoq{k: kind} is either \icoq{IsBool} or \icoq{IsProp} and
-%% \icoq{op} is one of the propositional operators \icoq{AND}, \icoq{OR}
-%% or \icoq{IMPL}.  Compared to \icoq{LForm} formulae, the operators are
-%% binary and the constructor \icoq{BIT}, read \emph{boolean is
+%% where \mcoq{k: kind} is either \mcoq{IsBool} or \mcoq{IsProp} and
+%% \mcoq{op} is one of the propositional operators \mcoq{AND}, \mcoq{OR}
+%% or \mcoq{IMPL}.  Compared to \mcoq{LForm} formulae, the operators are
+%% binary and the constructor \mcoq{BIT}, read \emph{boolean is
 %%   true}, is the bridge between booleans and propositions.
 %% %
 %% 
-%% One feature of our translation from \icoq{BForm} to \icoq{LForm} is
+%% One feature of our translation from \mcoq{BForm} to \mcoq{LForm} is
 %% that atoms keep the same index. 
 %% %
-%% The advantage is that a boolean, say \icoq{Z.ltb x y}, and its
-%% predicate counterpart \emph{i.e.}, \icoq{Z.lt x y} are reified by the
+%% The advantage is that a boolean, say \mcoq{Z.ltb x y}, and its
+%% predicate counterpart \emph{i.e.}, \mcoq{Z.lt x y} are reified by the
 %% same term. After translation, a goal such as
-%% \icoq{Z.ltb x y = true #$\to$# Z.lt x y}
-%% becomes the propositional tautology \icoq{Z.lt x y #$\to$# Z.lt x y}.
+%% \mcoq{Z.ltb x y = true #$\to$# Z.lt x y}
+%% becomes the propositional tautology \mcoq{Z.lt x y #$\to$# Z.lt x y}.
 
 \section{Experiments}
 \label{sec:experiments}
@@ -1218,27 +1220,27 @@ they are solved by our tactic.
 \subsection{Back to Motivating Examples}
 
 Consider again the goals in Example~\ref{exa:incomplete}.  For
-\icoq{Ex1}, the SAT solver has knowledge that \icoq{x>=0} is a classical
-proposition and therefore performs a case-split over \icoq{x>=0#$\to$# p}.
-The first sub-case is solved by theory reasoning (\icoq{x=0 #$\to$# ~ x>= 0 #$\to$# False}
-holds); and the second by propositional reasoning (\icoq{p #$\to$# p}).
+\mcoq{Ex1}, the SAT solver has knowledge that \mcoq{x>=0} is a classical
+proposition and therefore performs a case-split over \mcoq{x>=0#$\to$# p}.
+The first sub-case is solved by theory reasoning (\mcoq{x=0 #$\to$# ~ x>= 0 #$\to$# False}
+holds); and the second by propositional reasoning (\mcoq{p #$\to$# p}).
 %
-For \icoq{Ex2}, the SAT solver does not make progress. However, it
-asks the leaf tactic \icoq{congruence} whether a watched negative
-literal (\emph{i.e.}, \icoq{a=c}) may be deduced from the assigned
-literal (\emph{i.e.}, \icoq{a=b} and \icoq{b=c}).
+For \mcoq{Ex2}, the SAT solver does not make progress. However, it
+asks the leaf tactic \mcoq{congruence} whether a watched negative
+literal (\emph{i.e.}, \mcoq{a=c}) may be deduced from the assigned
+literal (\emph{i.e.}, \mcoq{a=b} and \mcoq{b=c}).
 %
-As \icoq{a=b #$\to$# b=c #$\to$# a=c} can be proved by \icoq{congruence},
+As \mcoq{a=b #$\to$# b=c #$\to$# a=c} can be proved by \mcoq{congruence},
 the clause is asserted by theory reasoning. The proof follows by
 propositional reasoning.
 
 For Example~\ref{ex:too-many-calls}, the goal is solved by
-\icoq{intuition congruence} using two identical calls to the leaf tactic
-\icoq{congruence}.
+\mcoq{intuition congruence} using two identical calls to the leaf tactic
+\mcoq{congruence}.
 %
 Because our SAT solver threads learnt clauses along the computation,
-the same goal is solved by \icoq{itauto congruence} by calling
-\icoq{congruence} only once.
+the same goal is solved by \mcoq{itauto congruence} by calling
+\mcoq{congruence} only once.
 
 \subsection{Pigeon Hole}
 
@@ -1247,8 +1249,8 @@ pigeons in n holes, is a hard problem for resolution based SAT solvers.
 %
 The algorithm presented here is no exception and the running time will
 be exponential in $n$. This is however a useful benchmark for
-assessing scalability. We have benchmarked our \icoq{itauto} tactic
-against the existing \icoq{tauto} and \icoq{rtauto} tactics using a
+assessing scalability. We have benchmarked our \mcoq{itauto} tactic
+against the existing \mcoq{tauto} and \mcoq{rtauto} tactics using a
 timeout of 3600s and a memory limit of 15GB on a laptop (Intel Core i7
 at 1.8GHz with 32GB of RAM).
 %
@@ -1260,85 +1262,85 @@ The results are shown in Fig.~\ref{fig:pigeon}.
   \qquad
   \subfloat[\centering Running time of type-checking.]
   {\includegraphics[width=0.45\linewidth]{pdf/pigeon_qed.pdf}}
-  \caption{Pigeon Hole for \icoq{itauto}, \icoq{tauto} and \icoq{rtauto}}
+  \caption{Pigeon Hole for \mcoq{itauto}, \mcoq{tauto} and \mcoq{rtauto}}
   \label{fig:pigeon}
 \end{figure}
-For \icoq{itauto}, the running time of the tactic and the type-checking
-time (\icoq{Qed} time) are similar.  As we perform a pure proof by
-reflection, this is not surprising.  Though \icoq{itauto} scales
-slightly better, the running time are similar to \icoq{rtauto} which
+For \mcoq{itauto}, the running time of the tactic and the type-checking
+time (\mcoq{Qed} time) are similar.  As we perform a pure proof by
+reflection, this is not surprising.  Though \mcoq{itauto} scales
+slightly better, the running time are similar to \mcoq{rtauto} which
 only performs proof by reflection to check certificates.
 %
-\icoq{tauto} is the least scalable and the proof search reaches
+\mcoq{tauto} is the least scalable and the proof search reaches
 timeout for 5 pigeons.
 %
-\icoq{rtauto} exhausts its memory quota when checking its certificate for 7 pigeons.
-\icoq{itauto} reaches the time limit of 3600s for 10 pigeons.
+\mcoq{rtauto} exhausts its memory quota when checking its certificate for 7 pigeons.
+\mcoq{itauto} reaches the time limit of 3600s for 10 pigeons.
 
 \subsection{On existing developments}
 
-We have benchmarked \icoq{itauto} against the existing Coq tactics
-\icoq{tauto} and \icoq{intuition} for the
+We have benchmarked \mcoq{itauto} against the existing Coq tactics
+\mcoq{tauto} and \mcoq{intuition} for the
 Bedrock2\footnote{\url{https://github.com/mit-plv/bedrock2}} and
 CompCert\footnote{\url{https://github.com/AbsInt/CompCert}}
 developments using Coq 8.14+alpha.
 %
-We have replaced calls to \icoq{tauto} and \icoq{intuition tac} for
-\icoq{tac} $\in$ \{\icoq{idtac}, \icoq{assumption},
-\icoq{discriminate}, \icoq{congruence}, \icoq{lia}, \icoq{auto},
-\icoq{eauto} \}.
+We have replaced calls to \mcoq{tauto} and \mcoq{intuition tac} for
+\mcoq{tac} $\in$ \{\mcoq{idtac}, \mcoq{assumption},
+\mcoq{discriminate}, \mcoq{congruence}, \mcoq{lia}, \mcoq{auto},
+\mcoq{eauto} \}.
 %
-We have ruled out calls to \icoq{intuition} when they generate sub-goals.
+We have ruled out calls to \mcoq{intuition} when they generate sub-goals.
 %
-In  terms of  completeness, \icoq{itauto}  is able  to solve  the vast
+In  terms of  completeness, \mcoq{itauto}  is able  to solve  the vast
 majority  of the  goals.  One
 representative case of failure is given in Example~\ref{exa:counter}. 
-\begin{example} The following goal is solved by \icoq{intuition congruence}.
+\begin{example} The following goal is solved by \mcoq{intuition congruence}.
   \label{exa:counter}
   \begin{minted}{coq}
     Goal true = true #$\leftrightarrow$# (Z #$\to$# (False #$\leftrightarrow$# False)).
   \end{minted}
-  Yet, \icoq{itauto congruence} fails because \icoq{Z} (\emph{i.e.},
-  the type of integers) has type \icoq{Set} and therefore the whole
-  expression \icoq{Z #$\to$# (False #$\leftrightarrow$# False)} is reified as an opaque
-  atomic proposition. Our solution is to call \icoq{itauto}
-  recursively \emph{i.e.}, \icoq{itauto (itauto congruence)} so that
-  an hypothesis \icoq{x:Z} is explicitly introduced. The same approach
+  Yet, \mcoq{itauto congruence} fails because \mcoq{Z} (\emph{i.e.},
+  the type of integers) has type \mcoq{Set} and therefore the whole
+  expression \mcoq{Z #$\to$# (False #$\leftrightarrow$# False)} is reified as an opaque
+  atomic proposition. Our solution is to call \mcoq{itauto}
+  recursively \emph{i.e.}, \mcoq{itauto (itauto congruence)} so that
+  an hypothesis \mcoq{x:Z} is explicitly introduced. The same approach
   works for goals with inner universal quantifiers.
 \end{example}
 For a few instances, we also strengthen the leaf tactic replacing \emph{e.g.},
-\icoq{idtac} by \icoq{reflexivity}, and, \icoq{discriminate} by
-\icoq{congruence}. This is due to the fact that \icoq{intuition}
-implicitly calls \icoq{reflexivity} and that our handling of theory reasoning
-sometimes introduces negations which fool the \icoq{discriminate} tactic.
+\mcoq{idtac} by \mcoq{reflexivity}, and, \mcoq{discriminate} by
+\mcoq{congruence}. This is due to the fact that \mcoq{intuition}
+implicitly calls \mcoq{reflexivity} and that our handling of theory reasoning
+sometimes introduces negations which fool the \mcoq{discriminate} tactic.
 
-After modification, Bedrock2 performs 1621 calls to \icoq{itauto}. For
+After modification, Bedrock2 performs 1621 calls to \mcoq{itauto}. For
  40\% of the goals, the running time differs by less than 1ms and
-\icoq{itauto} outperforms the historic tactics for 40\% of the
-cases. Overall, \icoq{itauto} is faster and there is an slight speedup of 1.07.
+\mcoq{itauto} outperforms the historic tactics for 40\% of the
+cases. Overall, \mcoq{itauto} is faster and there is an slight speedup of 1.07.
 Yet, all the calls are quickly solved; the slowest goal is solved in 0.18s.
 
-CompCert performs 924 calls to \icoq{itauto}.  For 76\% of the
-goals, the running time also differs by less than 1ms. \icoq{itauto}
+CompCert performs 924 calls to \mcoq{itauto}.  For 76\% of the
+goals, the running time also differs by less than 1ms. \mcoq{itauto}
 outperforms the  historic tactics for 19\% percent of the
-goals. Yet, when \icoq{itauto} is faster it can be by several orders
+goals. Yet, when \mcoq{itauto} is faster it can be by several orders
 of magnitudes: the 19\% percent of goals are solved more than 20 times
-faster by \icoq{itauto}.
+faster by \mcoq{itauto}.
 %
-For instance, the maximum running time of \icoq{tauto} is 5.26s to be
-compared to 0.81s for \icoq{itauto}. Overall, \icoq{itauto} performs
+For instance, the maximum running time of \mcoq{tauto} is 5.26s to be
+compared to 0.81s for \mcoq{itauto}. Overall, \mcoq{itauto} performs
 better with a speedup of 2.8 for solving all the goals.
 
 In summary, the results are rather positive though the advantage may be slim. %mixed and it is hard to draw definitive conclusions.
 %
-It seems that \icoq{itauto} shows a decisive advantage for goals that
+It seems that \mcoq{itauto} shows a decisive advantage for goals that
 are very slow with the existing tactics.
 As shown by the Pigeon Hole experiment, this would indicate a better scalability.
 %
-It would not be surprising for \icoq{itauto} to be slower on simple goals where
+It would not be surprising for \mcoq{itauto} to be slower on simple goals where
 the overhead of setting up the proof by reflection cannot be amortised.
 %
-\icoq{itauto} spends time in different proof tasks: SAT solver, theory
+\mcoq{itauto} spends time in different proof tasks: SAT solver, theory
 reasoning and proof by reflection. We are confident that the SAT
 solver is scalable and reasonably fast. Yet, this is not always the
 bottleneck, and, the positive results reported here were only made possible by 
@@ -1413,7 +1415,7 @@ perform theory reasoning.
 \section{Conclusion and Future Work}
 \label{sec:conclusion}
 
-We have presented \icoq{itauto} a reflexive tactic for intuitionistic
+We have presented \mcoq{itauto} a reflexive tactic for intuitionistic
 propositional logic which can be parametrised by user-provided tactics.
 %
 The SAT solver is optimised to leverage classical reasoning thus limiting, when possible, costly intuitionistic reasoning.
@@ -1436,8 +1438,6 @@ allowing to implement efficiently more imperative algorithms
 %%% Local Variables:
 %%% mode: latex
 %%% TeX-engine: default
-%%% TeX-master: t 
-%%% TeX-command-extra-options: "-shell-escape"
-%%% mode: flyspell
-%%% ispell-local-dictionary: "british"
+%%% TeX-command-extra-options: "-halt-on-error -shell-escape"
+%%% TeX-master: t
 %%% End:
