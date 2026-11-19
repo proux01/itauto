@@ -30,7 +30,7 @@ let debug = false
 let constr_of_string str =
     EConstr.of_constr
     (UnivGen.constr_of_monomorphic_global (Global.env ())
-       (Coqlib.lib_ref str))
+       (Rocqlib.lib_ref str))
 
 let coq_TheorySig  = lazy (constr_of_string "No.TheorySig")
 let coq_TheoryType = lazy (constr_of_string "No.TheoryType")
@@ -130,7 +130,7 @@ let is_op env evd thy c =
   let typ = Retyping.get_type_of env evd c in
   let op = EConstr.mkApp (Lazy.force coq_TheorySig,[| thy ; typ; c|]) in
   try 
-    ignore (Typeclasses.resolve_one_typeclass env evd op) ; true
+    ignore (Class_tactics.resolve_one_typeclass env evd op) ; true
   with Not_found -> false
 
 let is_arity_op env evd thy c a n =
@@ -169,7 +169,7 @@ let declared_term thy env evd c a =
 let is_declared_type thy env evd  typS = 
   let typ = EConstr.mkApp(Lazy.force coq_TheoryType,[|thy;typS|]) in
   try 
-    ignore (Typeclasses.resolve_one_typeclass env evd typ); true
+    ignore (Class_tactics.resolve_one_typeclass env evd typ); true
   with Not_found -> false
   
 

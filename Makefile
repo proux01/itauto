@@ -40,7 +40,7 @@ else
 	cp src/proverPatch.in src/proverPatch.ml
 endif
 
-
+# merlin complains about a missing -rectype...
 .merlin : CoqMakefile_ml
 	$(MAKE) -f CoqMakefile_ml .merlin
 

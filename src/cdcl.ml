@@ -35,27 +35,27 @@ let pr_constr env evd e = Printer.pr_econstr_env env evd e
 let constr_of_gref r =
   EConstr.of_constr (UnivGen.constr_of_monomorphic_global (Global.env ()) r)
 
-let constr_of_ref str = constr_of_gref (Coqlib.lib_ref str)
-let coq_True = lazy (Coqlib.lib_ref "core.True.type")
-let coq_False = lazy (Coqlib.lib_ref "core.False.type")
-let coq_and = lazy (Coqlib.lib_ref "core.and.type")
-let coq_or = lazy (Coqlib.lib_ref "core.or.type")
-let coq_true = lazy (Coqlib.lib_ref "core.bool.true")
-let coq_false = lazy (Coqlib.lib_ref "core.bool.false")
-let coq_orb = lazy (Coqlib.lib_ref "core.bool.orb")
-let coq_andb = lazy (Coqlib.lib_ref "core.bool.andb")
-let coq_implb = lazy (Coqlib.lib_ref "core.bool.implb")
-let coq_negb = lazy (Coqlib.lib_ref "core.bool.negb")
-let coq_eqb = lazy (Coqlib.lib_ref "core.bool.eqb")
-let coq_iff = lazy (Coqlib.lib_ref "core.iff.type")
-(*let coq_Is_true = lazy (Coqlib.lib_ref "cdcl.Is_true")*)
-let coq_eq   = lazy (Coqlib.lib_ref "core.eq.type")
+let constr_of_ref str = constr_of_gref (Rocqlib.lib_ref str)
+let coq_True = lazy (Rocqlib.lib_ref "core.True.type")
+let coq_False = lazy (Rocqlib.lib_ref "core.False.type")
+let coq_and = lazy (Rocqlib.lib_ref "core.and.type")
+let coq_or = lazy (Rocqlib.lib_ref "core.or.type")
+let coq_true = lazy (Rocqlib.lib_ref "core.bool.true")
+let coq_false = lazy (Rocqlib.lib_ref "core.bool.false")
+let coq_orb = lazy (Rocqlib.lib_ref "core.bool.orb")
+let coq_andb = lazy (Rocqlib.lib_ref "core.bool.andb")
+let coq_implb = lazy (Rocqlib.lib_ref "core.bool.implb")
+let coq_negb = lazy (Rocqlib.lib_ref "core.bool.negb")
+let coq_eqb = lazy (Rocqlib.lib_ref "core.bool.eqb")
+let coq_iff = lazy (Rocqlib.lib_ref "core.iff.type")
+(*let coq_Is_true = lazy (Rocqlib.lib_ref "cdcl.Is_true")*)
+let coq_eq   = lazy (Rocqlib.lib_ref "core.eq.type")
 let coq_None = lazy (constr_of_ref "core.option.None")
 let coq_Some = lazy (constr_of_ref "core.option.Some")
 let coq_iff_refl = lazy (constr_of_ref "cdcl.iff_refl")
 let coq_nnpp = lazy (constr_of_ref "core.nnpp.type")
 let coq_bool = lazy (constr_of_ref "core.bool.type")
-let coq_bool_ind = lazy (Globnames.destIndRef (Coqlib.lib_ref "core.bool.type"))
+let coq_bool_ind = lazy (Globnames.destIndRef (Rocqlib.lib_ref "core.bool.type"))
 
 (* Formula terms *)
 let coq_Formula = lazy (constr_of_ref "cdcl.Formula.type")
@@ -315,7 +315,7 @@ module Env = struct
         let ty = Retyping.get_type_of env evd a.(0) in
         let tc = EConstr.mkApp (Lazy.force coq_DecP1, [|ty; c|]) in
         try
-          let _evd, dec = Typeclasses.resolve_one_typeclass env evd tc in
+          let _evd, dec = Class_tactics.resolve_one_typeclass env evd tc in
           Some
             (whd env evd
                (EConstr.mkApp (Lazy.force coq_decP1, [|ty; c; dec; a.(0)|])))
@@ -332,7 +332,7 @@ module Env = struct
         let ty2 = Retyping.get_type_of env evd v2 in
         let tc = EConstr.mkApp (Lazy.force coq_DecP2, [|ty1; ty2; c|]) in
         try
-          let _evd, dec = Typeclasses.resolve_one_typeclass env evd tc in
+          let _evd, dec = Class_tactics.resolve_one_typeclass env evd tc in
           Some
             (whd env evd
                (EConstr.mkApp
@@ -360,7 +360,7 @@ module Env = struct
         let ty = Retyping.get_type_of env evd a.(0) in
         let tc = EConstr.mkApp (Lazy.force coq_Rbool1, [|ty; c|]) in
         try
-          let _evd, refl = Typeclasses.resolve_one_typeclass env evd tc in
+          let _evd, refl = Class_tactics.resolve_one_typeclass env evd tc in
           let p1 =
             whd env evd
               (EConstr.mkApp (Lazy.force coq_p1, [|ty; c; refl; a.(0)|]))
@@ -384,7 +384,7 @@ module Env = struct
         let ty2 = Retyping.get_type_of env evd v2 in
         let tc = EConstr.mkApp (Lazy.force coq_Rbool2, [|ty1; ty2; c|]) in
         try
-          let _evd, refl = Typeclasses.resolve_one_typeclass env evd tc in
+          let _evd, refl = Class_tactics.resolve_one_typeclass env evd tc in
           let proj = get_projection env evd refl in 
           let p2 = EConstr.mkApp (proj 3,[|v1;v2|]) in
           let p2_prf = EConstr.mkApp (proj 4,[|v1;v2|])
@@ -405,7 +405,7 @@ module Env = struct
         let ty = Retyping.get_type_of env evd a.(0) in
         let tc = EConstr.mkApp (Lazy.force coq_RProp1, [|ty; c|]) in
         try
-          let _evd, refl = Typeclasses.resolve_one_typeclass env evd tc in
+          let _evd, refl = Class_tactics.resolve_one_typeclass env evd tc in
           let b1 =
             whd env evd
               (EConstr.mkApp (Lazy.force coq_b1, [|ty; c; refl; a.(0)|]))
@@ -429,7 +429,7 @@ module Env = struct
         let ty2 = Retyping.get_type_of env evd v2 in
         let tc = EConstr.mkApp (Lazy.force coq_RProp2, [|ty1; ty2; c|]) in
         try
-          let _evd, refl = Typeclasses.resolve_one_typeclass env evd tc in
+          let _evd, refl = Class_tactics.resolve_one_typeclass env evd tc in
           let proj = get_projection env evd refl in 
           let p2 = EConstr.mkApp (proj 3,[|v1;v2|])
     (* whd  env evd
@@ -1190,7 +1190,7 @@ module Theory = struct
         (* Get the instance *)
         let tc = EConstr.mkApp (Lazy.force coq_NegBinRel, [|t1; t2; c|]) in
         try
-          let sigma', c' = Typeclasses.resolve_one_typeclass env !sigma tc in
+          let sigma', c' = Class_tactics.resolve_one_typeclass env !sigma tc in
           let rc = Reductionops.clos_whd_flags RedFlags.delta env sigma' c' in
           match EConstr.kind sigma' rc with
           | App (c, a) ->
@@ -1463,7 +1463,7 @@ let collect_conflict_clauses  tac gl =
 
 let assert_conflict_clauses  tac =
   Proofview.Goal.enter (fun gl ->
-      Coqlib.check_required_library ["Cdcl"; "Formula"];
+      Rocqlib.check_required_library ["Cdcl"; "Formula"];
       match collect_conflict_clauses tac gl with
       | None -> Tacticals.tclFAIL (Pp.str "Not a tautology")
       | Some (sigma, cc, d) ->
@@ -1517,7 +1517,7 @@ let generalize l =
 
 let change_goal =
   Proofview.Goal.enter (fun gl ->
-      Coqlib.check_required_library ["Cdcl"; "Formula"];
+      Rocqlib.check_required_library ["Cdcl"; "Formula"];
       let sigma = Tacmach.project gl in
       let genv = Tacmach.pf_env gl in
       let concl = Tacmach.pf_concl gl in
@@ -1596,6 +1596,6 @@ let is_loaded_library d =
 
 let nnpp =
   Proofview.Goal.enter (fun gl ->
-      if use_classic () && is_loaded_library ["Coq"; "Logic"; "Classical_Prop"] then
+      if use_classic () && (Lazy.is_val coq_nnpp || Rocqlib.has_ref "core.nnpp.type") then
         Tactics.apply (Lazy.force coq_nnpp)
       else Tacticals.tclIDTAC)

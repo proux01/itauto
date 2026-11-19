@@ -1,6 +1,6 @@
 (** Copyright 2020  Alix Trieu <alix.trieu@ens-rennes.fr>
 *)
-Require Import Lia.
+From Stdlib Require Import Lia.
 Require Import Cdcl.Coqlib.
 
 Module Type Keys_Base.

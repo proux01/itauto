@@ -1,6 +1,6 @@
-Require Import ZArith.
-Require Import List Bool Lia.
-Require Import Morphisms.
+From Stdlib Require Import ZArith.
+From Stdlib Require Import List Bool Lia.
+From Stdlib Require Import Morphisms.
 Require Import Cdcl.Syntax Cdcl.Lib Cdcl.Lit Cdcl.Clause.
 
 Import Lit.
