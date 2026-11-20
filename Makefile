@@ -1,11 +1,11 @@
-# For debugging purposes, it is desirable to patch the Coq extracted code
-# This is done by calling `make prover` once the Coq code is extracted
+# For debugging purposes, it is desirable to patch the Rocq extracted code
+# This is done by calling `make prover` once the Rocq code is extracted
 
 .PHONY: clean cleanaux coq test cleantest benchmark paper
 
 .NOTPARALLEL:
 
--include CoqMakefile.conf
+-include RocqMakefile.conf
 
 ifneq (,$(COQBIN))
 # add an ending /
@@ -17,13 +17,13 @@ VFILESTHY := $(addprefix theories/,$(VFILES))
 ALLVFILES := Itauto.v  NOlia.v Itauto.v Ctauto.v Lia.v $(VFILES)
 ALLVFILESTHY := $(addprefix theories/,$(ALLVFILES))
 
-all : CoqMakefile CoqMakefile_ml src/patch/mlpatch.exe $(ALLVFILESTHY) 
-	$(MAKE) -f CoqMakefile_ml  COQBIN=$(COQBIN) 
+all : RocqMakefile RocqMakefile_ml src/patch/mlpatch.exe $(ALLVFILESTHY) 
+	$(MAKE) -f RocqMakefile_ml  COQBIN=$(COQBIN) 
 
 
-src/prover.ml :  CoqMakefile $(VFILESTHY)
-	$(MAKE) -f CoqMakefile theories/CnfSolver.vo COQBIN=$(COQBIN) 
-	$(MAKE) -f CoqMakefile theories/Prover.vo COQBIN=$(COQBIN) 
+src/prover.ml :  RocqMakefile $(VFILESTHY)
+	$(MAKE) -f RocqMakefile theories/CnfSolver.vo COQBIN=$(COQBIN) 
+	$(MAKE) -f RocqMakefile theories/Prover.vo COQBIN=$(COQBIN) 
 
 src/patch/mlpatch.exe :
 	$(MAKE) -C src/patch
@@ -41,41 +41,41 @@ else
 endif
 
 # merlin complains about a missing -rectype...
-.merlin : CoqMakefile_ml
-	$(MAKE) -f CoqMakefile_ml .merlin
+.merlin : RocqMakefile_ml
+	$(MAKE) -f RocqMakefile_ml .merlin
 
-src/cdcl_plugin.cmxs  : CoqMakefile_ml src/cdcl.ml
-	$(MAKE) -f CoqMakefile_ml src/cdcl_plugin.cmxs COQBIN=$(COQBIN) 
+src/cdcl_plugin.cmxs  : RocqMakefile_ml src/cdcl.ml
+	$(MAKE) -f RocqMakefile_ml src/cdcl_plugin.cmxs COQBIN=$(COQBIN) 
 
-CoqMakefile_ml CoqMakefile_ml.conf : src/proverPatch.ml
-	$(COQBIN)coq_makefile -f _CoqProject_ml -o CoqMakefile_ml
+RocqMakefile_ml RocqMakefile_ml.conf : src/proverPatch.ml
+	$(COQMKFILE) -f _RocqProject_ml -o RocqMakefile_ml
 
-CoqMakefile CoqMakefile.conf : _CoqProject
-	$(COQBIN)coq_makefile -f _CoqProject -o CoqMakefile
+RocqMakefile RocqMakefile.conf : _RocqProject
+	rocq makefile -f _RocqProject -o RocqMakefile
 
 
 
-UINT := $(shell $(COQBIN)coqc -config | grep COQCORELIB | cut -f2 -d'=')/kernel
+UINT := $(shell rocq -config | grep COQCORELIB | cut -f2 -d'=')/kernel
 
 src/prover.cmx : src/prover.ml
 	ocamlc -annot -I $(UINT) -rectypes -c src/prover.mli
 	ocamlc -annot -I $(UINT) -I src -rectypes -c src/prover.ml
 
 install :
-	$(MAKE) -f CoqMakefile install
-	$(MAKE) -f CoqMakefile_ml install
+	$(MAKE) -f RocqMakefile install
+	$(MAKE) -f RocqMakefile_ml install
 
 uninstall:
-	$(MAKE) -f CoqMakefile uninstall
+	$(MAKE) -f RocqMakefile uninstall
 
 cleanaux : 
 	rm -f src/prover.*  src/proverPatch.ml src/patch/mlpatch
 
 clean : cleanaux 
-	$(MAKE) -f CoqMakefile clean
-	$(MAKE) -f CoqMakefile_ml clean
+	$(MAKE) -f RocqMakefile clean
+	$(MAKE) -f RocqMakefile_ml clean
 	$(MAKE) -C src/patch clean
-	rm -f CoqMakefile.conf CoqMakefile CoqMakefile_ml CoqMakefile_ml.conf
+	rm -f RocqMakefile.conf RocqMakefile RocqMakefile_ml RocqMakefile_ml.conf
 
 
 
@@ -92,7 +92,7 @@ BENCH = pigeon_hole.v
 ALLBENCHV = $(addprefix benchmark/,$(BENCH))
 ALLBENCHVO = $(ALLBENCHV:.v=.vo)
 
-COQC ?= $(COQBIN)coqc
+COQC ?= $(COQBIN)rocq compile
 
 %.vo : %.v
 	$(COQC) $(COQMF_COQLIBS_NOML) $<
