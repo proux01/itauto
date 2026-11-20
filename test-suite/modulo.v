@@ -1,6 +1,6 @@
-Require Import Coq.micromega.Zify.
-Require Import Coq.micromega.Lia.
-Require Import Coq.ZArith.ZArith.
+From Stdlib Require Import micromega.Zify.
+From Stdlib Require Import micromega.Lia.
+From Stdlib Require Import ZArith.ZArith.
 From Cdcl Require Import Lia.
 
 #[local] Open Scope Z_scope.

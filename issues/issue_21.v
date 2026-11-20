@@ -1,6 +1,6 @@
 Require Import Cdcl.Itauto.
-Require Import Lia.
-Require Import ZArith.
+From Stdlib Require Import Lia.
+From Stdlib Require Import ZArith.
 
 Ltac tlia := time "lia" lia.
 

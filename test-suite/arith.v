@@ -1,6 +1,6 @@
 Require Import Cdcl.Itauto.
 
-Require Import Uint63 Bool  ZArith Lia.
+From Stdlib Require Import Uint63 Bool  ZArith Lia.
 
 Import Formula.
 
@@ -108,9 +108,9 @@ Qed.
 
 (* From https://github.com/coq/coq/issues/10743#issuecomment-643391083 *)
 
-Require Import Coq.Lists.List. Import ListNotations.
-Require Import Coq.ZArith.ZArith.
-Require Import Coq.micromega.Lia.
+From Stdlib Require Import Lists.List. Import ListNotations.
+From Stdlib Require Import ZArith.ZArith.
+From Stdlib Require Import micromega.Lia.
 
 Axiom word: Type.
 Axiom stmt: Type.
@@ -124,8 +124,8 @@ Module word.
 End word.
 
 Declare Scope word_scope.
-Notation "! n" := (word.of_Z n) (at level 0, n at level 0, format "! n") : word_scope.
-Notation "# n" := (Z.of_nat n) (at level 0, n at level 0, format "# n") : word_scope.
+Notation "! n" := (word.of_Z n) (at level 10, n at level 10, format "! n") : word_scope.
+Notation "# n" := (Z.of_nat n) (at level 10, n at level 10, format "# n") : word_scope.
 Delimit Scope word_scope with word.
 Open Scope word_scope.
 
@@ -231,10 +231,10 @@ Qed.
 
 
 
-Require Import Bool.
+From Stdlib Require Import Bool.
 
 Open Scope bool_scope.
-Require Import ZifyClasses.
+From Stdlib Require Import ZifyClasses.
 #[local] Program Instance Op_eq_bool : BinRel (@eq bool) :=
   {TR := fun x y => Is_true (implb x y) /\ Is_true (implb y x) ; TRInj := _ }.
 Next Obligation.
@@ -274,8 +274,8 @@ Proof.
   Fail itauto idtac.
 Abort.
 
-Require Import Coq.ZArith.ZArith.
-Require Import Coq.micromega.Lia.
+From Stdlib Require Import ZArith.ZArith.
+From Stdlib Require Import micromega.Lia.
 Open Scope Z_scope.
 
 Goal
@@ -312,7 +312,7 @@ Proof.
   Fail itauto lia.
 Abort.
 
-Require Import Classical.
+From Stdlib Require Import Classical.
 
 
 Lemma discr : forall {A:Type} (a: A), a::nil = nil -> a::nil = a::nil -> False.

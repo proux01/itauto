@@ -1,7 +1,7 @@
-Require Import ZArith List Lra ZifyClasses.
-Require Import ZArith.
+From Stdlib Require Import ZArith List Lra ZifyClasses.
+From Stdlib Require Import ZArith.
 Require Import Cdcl.NOlra.
-Require Import Reals.
+From Stdlib Require Import Reals.
 Open Scope R_scope.
 
 Goal forall (x:R), 1 + x :: nil = x + 1 :: nil.
@@ -64,7 +64,7 @@ Proof.
   smt.
 Qed.
 
-Require Import Classical.
+From Stdlib Require Import Classical.
 
 Goal forall (h g: R -> R) (a d x y: R),
     g x = g y ->

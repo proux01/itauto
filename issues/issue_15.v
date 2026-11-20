@@ -1,4 +1,4 @@
-Require Import Lia ZArith List.
+From Stdlib Require Import Lia ZArith List.
 Require Import Cdcl.Itauto.
 Open Scope Z_scope.
 

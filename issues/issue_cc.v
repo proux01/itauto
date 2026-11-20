@@ -1,5 +1,5 @@
 Require Import  Cdcl.Itauto.
-Require Import List ZArith Lia.
+From Stdlib Require Import List ZArith Lia.
 Open Scope Z_scope.
 
 Axiom A B : Set.

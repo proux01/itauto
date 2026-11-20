@@ -1,4 +1,4 @@
-Require Import ZArith List Lia ZifyClasses.
+From Stdlib Require Import ZArith List Lia ZifyClasses.
 Declare ML Module "coq-itauto.plugin".
 Require Import Cdcl.NOlia.
 
@@ -62,7 +62,7 @@ Proof.
   smt.
 Qed.
 
-Require Import Classical.
+From Stdlib Require Import Classical.
 
 Open Scope Z_scope.
 Goal forall (h g: Z -> Z) (a d x y: Z),

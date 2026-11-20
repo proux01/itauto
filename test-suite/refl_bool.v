@@ -1,4 +1,5 @@
-Require Import Bool Arith Cdcl.ReifClasses.
+From Stdlib Require Import Bool Arith.
+Require Import Cdcl.ReifClasses.
 
 Lemma is_true_le : forall a b, a <= b <-> is_true (a <=? b).
 Proof.
@@ -12,9 +13,9 @@ Qed.
 #[local] Instance le_leb : Reflect.RProp2 le := Reflect.mkrProp2 _ _ le leb is_true_le.
 
 Require Import Cdcl.Itauto.
-Require Import Uint63.
+From Stdlib Require Import Uint63.
 
-Lemma map : forall a b, a <=? b = true -> a <= b.
+Lemma map : forall a b, (a <=? b) = true -> a <= b.
 Proof.
   intros a b.
   vitautog.

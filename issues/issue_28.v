@@ -1,8 +1,10 @@
-From Coq Require Import  ZArith Zify ZifyClasses ZifyBool ZifyInst Lia.
+#[local] Set Warnings "-notation-overridden".
+#[local] Set Warnings "-ambiguous-paths".
 
-From mathcomp Require Import all_ssreflect all_algebra.
+From Stdlib Require Import  ZArith Zify ZifyClasses ZifyBool ZifyInst Lia.
+
+From mathcomp Require Import boot algebra.
 From mathcomp.zify Require Import zify.
-
 
 Require Import Cdcl.NOlia.
 
@@ -16,6 +18,7 @@ Proof. lia. Qed.
 Lemma foo_f (f : Z -> Z) (x : Z) : f (1 + x) = f (x + 1).
 Proof. smt. Qed.
 
+From mathcomp Require Import order.
 Import Order.Theory.
 Import GRing.Theory.
 

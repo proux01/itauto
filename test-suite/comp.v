@@ -1,4 +1,4 @@
-Require Import ZArith Lia ZifyClasses.
+From Stdlib Require Import ZArith Lia ZifyClasses.
 Require Import Cdcl.Itauto.
 
 #[global]
@@ -18,8 +18,6 @@ Add Zify BinOp Op_compare.
  Instance Op_eq_comp : BinRel (@eq comparison)  :=
   { TR := @eq comparison; TRInj := (fun x y => iff_refl _ ) }.
 Add Zify BinRel Op_eq_comp.
-
-Print comparison.
 
 #[global]
 Program Instance Zcompare_Spec : BinOpSpec Z.compare :=

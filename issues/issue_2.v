@@ -1,5 +1,6 @@
-Require Import ZArith List.
+From Stdlib Require Import ZArith List.
 Require Import Cdcl.Itauto.
+#[local] Set Warnings "-abstract-large-number".
 
 Fixpoint compile(program: nat): list Z :=
   match program with

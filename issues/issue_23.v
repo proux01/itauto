@@ -1,5 +1,5 @@
 Require Import Cdcl.Itauto.
-Require Import List.
+From Stdlib Require Import List.
 
 Goal forall (P P0 P1: Prop),
   (P1 -> P0) ->

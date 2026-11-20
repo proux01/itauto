@@ -4,7 +4,7 @@ Goal forall (P:Prop), ~ ~ P -> P.
   Fail itauto.
 Abort.
 
-Require Import Classical.
+From Stdlib Require Import Classical.
 Goal forall (P:Prop), ~ ~ P -> P.
   Fail itauto.
 Abort.

@@ -1,5 +1,5 @@
 Require Import Cdcl.Itauto.
-Require Import Lia.
+From Stdlib Require Import Lia.
 
 Record ok (n: nat) := { getOk1: n <= 10 }.
 

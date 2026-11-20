@@ -2,7 +2,7 @@ Require Import Cdcl.Itauto.
 
 Open Scope bool_scope.
 
-Require Import Btauto.
+From Stdlib Require Import Btauto.
 
 Lemma test_neg_involutive b :  negb (negb b) = b.
 Proof.
