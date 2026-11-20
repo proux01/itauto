@@ -2,7 +2,8 @@
 
 open Names
 open Constr
-  
+module NamedDecl = Context.Named.Declaration
+
 module P = ProverPatch
 
 let { Goptions.get = show_theory_time } =
@@ -678,11 +679,13 @@ let reify_formula genv env k (f : EConstr.t) =
   in
   reify_formula env k f
 
-let rec reify_hyps genv env (hyps : (Names.Id.t * EConstr.types) list) =
+let rec reify_hyps genv env (hyps : EConstr.named_context) =
   match hyps with
   | [] -> ([], env)
-  | (id, t) :: l ->
+  | d :: l ->
     let lhyps, env = reify_hyps genv env l in
+    let t = (NamedDecl.get_type d) in
+    let id = (NamedDecl.get_id d) in
     if is_prop genv env.Env.sigma t then
       let hf, env = reify_formula genv env P.IsProp t in
       ((id, hf) :: lhyps, env)
@@ -1265,7 +1268,7 @@ module Theory = struct
 end
 
 let get_env = Proofview.Goal.enter_one (fun gl ->
-                   Proofview.tclUNIT (Tacmach.pf_env gl))
+                   Proofview.tclUNIT (Proofview.Goal.env gl))
 
 let dirty_clear ep (env, sigma) =
   let gl = Theory.constr_of_clause ep (Env.all_literals ep) in
@@ -1313,10 +1316,10 @@ let fresh_ids n id env =
 
 (* let clear_all_no_check =
   Proofview.Goal.enter (fun gl ->
-      let concl = Tacmach.pf_concl gl in
+      let concl = Proofview.Goal.concl gl in
       let env =
         Environ.reset_with_named_context Environ.empty_named_context_val
-          (Tacmach.pf_env gl)
+          (Proofview.Goal.env gl)
       in
       Refine.refine ~typecheck:false (fun sigma ->
           Evarutil.new_evar env sigma ~principal:true concl))
@@ -1394,10 +1397,10 @@ let pp_failure = function
 (** [assert_conflict_clauses tac] runs the sat prover in ml 
     and asserts conflict_clauses *)
 let collect_conflict_clauses  tac gl =
-  let sigma = Tacmach.project gl in
-  let genv = Tacmach.pf_env gl in
-  let concl = Tacmach.pf_concl gl in
-  let hyps = Tacmach.pf_hyps_types gl in
+  let sigma = Proofview.Goal.sigma gl in
+  let genv = Proofview.Goal.env gl in
+  let concl = Proofview.Goal.concl gl in
+  let hyps = EConstr.named_context genv in
   let hyps, concl, env = reify_goal genv (Env.empty sigma) hyps concl in
   if debug () then
     begin
@@ -1483,11 +1486,12 @@ let assert_conflict_clauses  tac =
 
 let generalize_prop =
   Proofview.Goal.enter (fun gl ->
-      let sigma = Tacmach.project gl in
-      let genv = Tacmach.pf_env gl in
-      let hyps = Tacmach.pf_hyps_types gl in
-      let hyps = List.filter (fun (_, t) -> is_prop genv sigma t) hyps in
-      Generalize.generalize (List.map (fun x -> EConstr.mkVar (fst x)) hyps))
+      let sigma = Proofview.Goal.sigma gl in
+      let genv = Proofview.Goal.env gl in
+      let hyps = EConstr.named_context genv in
+      let hyps = List.filter
+                   (fun d -> is_prop genv sigma (NamedDecl.get_type d)) hyps in
+      Generalize.generalize (List.map (fun x -> EConstr.mkVar (NamedDecl.get_id x)) hyps))
 
 let feedback msg =
   Proofview.Goal.enter (fun gl ->
@@ -1518,9 +1522,9 @@ let generalize l =
 let change_goal =
   Proofview.Goal.enter (fun gl ->
       Rocqlib.check_required_library ["Cdcl"; "Formula"];
-      let sigma = Tacmach.project gl in
-      let genv = Tacmach.pf_env gl in
-      let concl = Tacmach.pf_concl gl in
+      let sigma = Proofview.Goal.sigma gl in
+      let genv = Proofview.Goal.env gl in
+      let concl = Proofview.Goal.concl gl in
       let hyps, concl, env = reify_goal genv (Env.empty sigma) [] concl in
       let form, env = make_formula env (List.rev hyps) concl in
 

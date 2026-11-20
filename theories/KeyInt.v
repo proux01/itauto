@@ -369,7 +369,7 @@ Lemma testbit_spec: forall k1 k2, (forall n, testbit k1 n = testbit k2 n) -> k1 
       testbit k m = true.
 
   Definition is_set_int (k:int) (m:int) :=
-      (forall p, (p <? m = true)%uint63 -> bit k p = false) /\
+      (forall p, ((p <? m) = true)%uint63 -> bit k p = false) /\
       bit k m = true.
 
   Ltac split_and :=
@@ -392,7 +392,7 @@ Lemma testbit_spec: forall k1 k2, (forall n, testbit k1 n = testbit k2 n) -> k1 
   Lemma is_set_eq :
     forall k m, is_set k  m ->
                 exists n, n = int_of_nat m /\
-                          (n <? digits = true)%uint63 /\
+                          ((n <? digits) = true)%uint63 /\
                           is_set_int k n.
   Proof.
     intros.
@@ -429,7 +429,7 @@ Lemma testbit_spec: forall k1 k2, (forall n, testbit k1 n = testbit k2 n) -> k1 
     rewrite lor_spec.
     rewrite ! bit_lsl.
     rewrite ! bit_lsr.
-    assert (n0 = n \/ n0 <? n = true \/ (Uint63.ltb n n0  && Uint63.ltb n0 digits) = true \/ (Uint63.leb digits n0) = true)%uint63 by lia.
+    assert (n0 = n \/( n0 <? n) = true \/ (Uint63.ltb n n0  && Uint63.ltb n0 digits) = true \/ (Uint63.leb digits n0) = true)%uint63 by lia.
     destruct H as [H | [H | [H |H]]].
     + subst.
       rewrite T.
@@ -528,7 +528,7 @@ Lemma testbit_spec: forall k1 k2, (forall n, testbit k1 n = testbit k2 n) -> k1 
 
 
   Lemma to_Z_branch_bit : forall k m
-      (SMALL : (m <? 63 = true)%uint63),
+      (SMALL : ((m <? 63) = true)%uint63),
       to_Z
         ((k >> (m + 1)) << (m + 1) + 1 << m)%uint63 =
 
@@ -617,7 +617,7 @@ Lemma testbit_spec: forall k1 k2, (forall n, testbit k1 n = testbit k2 n) -> k1 
   Definition not_int (x : int) := (- x - 1)%uint63.
 
   Lemma bit_not_int : forall x n
-      (SN : (n <? digits = true)%uint63),
+      (SN : ((n <? digits) = true)%uint63),
       bit (not_int x) n = negb (bit x n).
   Proof.
     unfold not_int.
@@ -673,13 +673,13 @@ Lemma testbit_spec: forall k1 k2, (forall n, testbit k1 n = testbit k2 n) -> k1 
   Qed.
 
   Lemma bit_ext' : forall a b,
-      (forall n, n <? digits = true -> bit a n = bit b n)%uint63 ->
+      (forall n, (n <? digits) = true -> bit a n = bit b n)%uint63 ->
       a = b.
   Proof.
     intros.
     apply bit_ext.
     intros.
-    assert (digits <=? n = true \/ n <? digits = true)%uint63 by lia.
+    assert ((digits <=? n) = true \/ (n <? digits) = true)%uint63 by lia.
     destruct H0.
     - rewrite! bit_M by auto.
       reflexivity.
@@ -701,7 +701,7 @@ Lemma testbit_spec: forall k1 k2, (forall n, testbit k1 n = testbit k2 n) -> k1 
     (forall n : int, bit x n = true -> bit y n = true -> False).
 
   Lemma lsl_1_spec : forall n,
-      (n <? digits = true)%uint63 ->
+      ((n <? digits) = true)%uint63 ->
       ((φ (1 << n))%uint63 = 2 ^ to_Z n)%Z.
   Proof.
     intros.
@@ -720,7 +720,7 @@ Lemma testbit_spec: forall k1 k2, (forall n, testbit k1 n = testbit k2 n) -> k1 
   Qed.
 
   Lemma bit_pred_1_lsl : forall n i ,
-      (n <? digits = true)%uint63 ->
+      ((n <? digits) = true)%uint63 ->
       (bit (1 << n - 1) i)%uint63 =  (to_Z i <? to_Z n)%Z.
   Proof.
     intros.
@@ -748,9 +748,9 @@ Lemma testbit_spec: forall k1 k2, (forall n, testbit k1 n = testbit k2 n) -> k1 
 
 
   Lemma not_int_lsl : forall k m,
-      (m <? digits = true)%uint63 ->
+      ((m <? digits) = true)%uint63 ->
       (not_int ((k >> (m+1)) << (m+1) lor (1 << m)) =
-         (((not_int k) >> (m+1) << (m+1)) lor (1 << m - 1)))%uint63.
+         ((((not_int k) >> (m+1)) << (m+1)) lor (1 << m - 1)))%uint63.
   Proof.
     intros.
     apply bit_ext'; intros.
@@ -783,7 +783,7 @@ Lemma testbit_spec: forall k1 k2, (forall n, testbit k1 n = testbit k2 n) -> k1 
 
 
   Lemma opp_mask : forall k m,
-      (m <? digits = true)%uint63 ->
+      ((m <? digits) = true)%uint63 ->
       (- ((k >> (m + 1)) << ( m + 1) lor 1 <<  m)
       =
       (((not_int k) >> (m+1)) << (m+1)) lor ((1 << m)))%uint63.

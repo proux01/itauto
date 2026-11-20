@@ -244,8 +244,8 @@ let remember_tac id h (s, ty, t) =
   let tn = Nameops.add_subscript id s in
   let hn = Nameops.add_subscript h s in
   Proofview.Goal.enter (fun gl ->
-      let env = Tacmach.pf_env gl in
-      let evd = Tacmach.project gl in
+      let env = Proofview.Goal.env gl in
+      let evd = Proofview.Goal.sigma gl in
       if debug then
         Feedback.msg_debug
           Pp.(
@@ -257,12 +257,20 @@ let remember_tac id h (s, ty, t) =
         (Names.Name tn) t None
         {Locus.onhyps = None; Locus.concl_occs = Locus.AllOccurrences})
 
+(* [pf_hyps_types]  is adapted from deprecated [Tacmach.pf_hyps_types] *)
+module NamedDecl = Context.Named.Declaration
+let pf_hyps_types gl =
+  let env = Proofview.Goal.env gl in
+  let sign = EConstr.named_context env in
+  List.map (fun d -> NamedDecl.get_type d) sign
+
+
 let collect_shared thy gl =
   let terms =
-    Tacmach.pf_concl gl :: List.map snd (Tacmach.pf_hyps_types gl)
+    Proofview.Goal.concl gl :: pf_hyps_types gl
   in
-  let env = Tacmach.pf_env gl in
-  let evd = Tacmach.project gl in
+  let env = Proofview.Goal.env gl in
+  let evd = Proofview.Goal.sigma gl in
   let s = fresh_subscript env in
   let pr = Names.Id.of_string "pr" in
   let senv =
@@ -274,8 +282,8 @@ let collect_shared thy gl =
 
 let purify l =
   Proofview.Goal.enter (fun gl ->
-      let env = Tacmach.pf_env gl in
-      let evd = Tacmach.project gl in
+      let env = Proofview.Goal.env gl in
+      let evd = Proofview.Goal.sigma gl in
       if debug then
         Feedback.msg_debug
           Pp.(
@@ -320,8 +328,8 @@ let or_prover tac1 tac2 = Tacticals.tclSOLVE [tac1; tac2]
 
 let idtac_constr msg l =
   Proofview.Goal.enter (fun gl ->
-      let env = Tacmach.pf_env gl in
-      let evd = Tacmach.project gl in
+      let env = Proofview.Goal.env gl in
+      let evd = Proofview.Goal.sigma gl in
       if debug then
         Feedback.msg_debug
           Pp.(str msg ++ pr_enum (Printer.pr_econstr_env env evd) l);
@@ -362,8 +370,8 @@ let no_tacs thy tacl =
     (Tacticals.tclREPEAT Tactics.intro)
     (Proofview.Goal.enter (fun gl ->
          let s, l = collect_shared thy gl in
-         let evd = Tacmach.project gl in
-         let env = Tacmach.pf_env gl in
+         let evd = Proofview.Goal.sigma gl in
+         let env = Proofview.Goal.env gl in
          let vars = (List.map
                 (fun ({name; sub; typ}, _) ->
                   (EConstr.mkVar (Nameops.add_subscript name sub), typ))

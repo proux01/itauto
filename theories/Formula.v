@@ -47,7 +47,9 @@ Qed.
     constructor.
   Qed.
 
-#[local] Hint Resolve wf_map_add : wf.
+  Create HintDb wf.
+
+  #[local] Hint Resolve wf_map_add : wf.
 
   Lemma wf_map_remove :
     forall {A: Type} x
@@ -269,7 +271,7 @@ Qed.
       destruct x,y; reflexivity.
     Qed.
 
-    Lemma uint_compare_sym : forall x y, y ?= x = CompOpp (x?= y).
+    Lemma uint_compare_sym : forall x y, (y ?= x) = CompOpp (x?= y).
     Proof.
       intros.
       destruct (x?= y) eqn:CMP; simpl;
@@ -746,9 +748,9 @@ Qed.
 
   Module WMap.
     (* Watched map *)
-    Notation watch_map := (IntMap.ptrie (key:=int) (Annot.t watched_clause))%type.
+    Abbreviation watch_map := (IntMap.ptrie (key:=int) (Annot.t watched_clause))%type.
 
-    Notation watch_map_elt := (watch_map * watch_map)%type.
+    Abbreviation watch_map_elt := (watch_map * watch_map)%type.
 
     Definition t := IntMap.ptrie (key:=int) watch_map_elt.
 
@@ -1406,7 +1408,7 @@ Qed.
     wf_true : IntMap.get' 1 m = Some (true,TT);
     }.
 
-    Inductive has_form (m:hmap) : HFormula -> Prop :=
+  Inductive has_form (m:hmap) : HFormula -> Prop :=
     | wf_AT  : forall a i b, IntMap.get' i m = Some (b,LAT a) -> AT_is_dec a = b ->
                              has_form m (HCons.mk i b (LAT a))
     | wf_OP : forall o l l' i b,

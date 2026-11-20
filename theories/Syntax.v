@@ -54,6 +54,7 @@ Inductive kind : Type :=
 |IsProp
 |IsBool.
 
+#[warning="-register-all,-automation,-default"]
 Inductive BForm  : kind -> Type :=
 | BTT   : forall (k: kind), BForm k
 | BFF   : forall (k: kind), BForm k

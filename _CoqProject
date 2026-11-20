@@ -1,3 +1,5 @@
+-arg -w
+-arg -register-all,-automation,-default
 -Q theories/ Cdcl
 theories/Lib.v
 theories/Syntax.v
