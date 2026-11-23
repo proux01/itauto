@@ -22,7 +22,7 @@ build: [
 install: [make "install"]
 depends: [
   "ocaml" {>= "4.9~"}
-  "rocq-core" {= "dev"}
+  "rocq-core" {(>= "9.2" & < "9.3~") | = "dev"}
   "rocq-stdlib" {>= "9.1.0~"}
   "dune" {>= "2.9"}
   "rocq-mathcomp-zify" {with-test}

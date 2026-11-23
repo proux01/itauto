@@ -95,7 +95,7 @@ ALLBENCHVO = $(ALLBENCHV:.v=.vo)
 COQC ?= $(COQBIN)rocq compile
 
 %.vo : %.v
-	$(COQC) $(COQMF_COQLIBS_NOML) $<
+	OCAMLPATH=$(CURDIR)/src:$(CURDIR):$$OCAMLPATH $(COQC) $(COQMF_COQLIBS_NOML) $<
 
 test : $(ALLTESTVO)
 
